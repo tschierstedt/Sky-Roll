@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Sky Roll 3D - Kula Balance Game</title>
+  <title>Sky Roll 3D - Multi-World Balance Game</title>
   <style>
     :root {
-      --hud-bg: rgba(15, 41, 74, 0.78);
+      --hud-bg: rgba(15, 23, 42, 0.78);
       --hud-border: rgba(255, 255, 255, 0.28);
       --gold: #facc15;
       --gold-dark: #ca8a04;
@@ -28,7 +28,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: linear-gradient(180deg, #1d4ed8 0%, #3b82f6 50%, #bae6fd 100%);
+      background: #0f172a;
     }
 
     #game-canvas {
@@ -64,13 +64,13 @@
       border: 1px solid var(--hud-border);
       color: var(--text);
       border-radius: 999px;
-      padding: 7px 12px;
+      padding: 7px 11px;
       font-weight: 800;
       font-size: 13px;
       display: flex;
       align-items: center;
       gap: 5px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     }
 
     button.pill {
@@ -84,6 +84,24 @@
 
     .coin-val {
       color: #fde047;
+    }
+
+    #biome-badge {
+      position: fixed;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 19;
+      letter-spacing: 0.4px;
     }
 
     /* Touch Controls */
@@ -108,7 +126,7 @@
     }
 
     .dpad-btn {
-      background: rgba(15, 41, 74, 0.78);
+      background: rgba(15, 23, 42, 0.78);
       backdrop-filter: blur(8px);
       border: 1.5px solid rgba(255, 255, 255, 0.3);
       border-radius: 14px;
@@ -117,12 +135,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
       cursor: pointer;
     }
 
     .dpad-btn:active, .dpad-btn.active {
-      background: rgba(56, 189, 248, 0.9);
+      background: rgba(56, 189, 248, 0.92);
       color: #0f172a;
       transform: scale(0.94);
     }
@@ -157,7 +175,7 @@
     #gyro-banner {
       display: none;
       pointer-events: auto;
-      background: rgba(15, 41, 74, 0.85);
+      background: rgba(15, 23, 42, 0.85);
       border: 1px solid rgba(255,255,255,0.3);
       color: white;
       padding: 10px 14px;
@@ -172,7 +190,7 @@
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.68);
+      background: rgba(15, 23, 42, 0.72);
       backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
@@ -310,6 +328,8 @@
     </div>
   </header>
 
+  <div id="biome-badge">🏛️ Sky Ruins</div>
+
   <!-- Controls -->
   <div class="controls-layer">
     <div class="dpad" id="dpad">
@@ -363,7 +383,7 @@
 
   <script>
     // =========================================================================
-    // AUDIO ENGINE (Web Audio API: Musik + Soundeffekte, ohne externe Dateien)
+    // AUDIO ENGINE (Musik + Soundeffekte, ohne externe Dateien)
     // =========================================================================
     const AudioEngine = (() => {
       let ctx = null;
@@ -371,7 +391,6 @@
       let musicTimer = null;
       let step = 0;
 
-      // Sanfte, sonnige Akkord-/Melodie-Folge (Frequenzen in Hz)
       const melody = [
         523.25, 0, 659.25, 783.99, 659.25, 0, 523.25, 0,
         587.33, 0, 739.99, 880.00, 739.99, 0, 659.25, 0,
@@ -415,9 +434,7 @@
         musicTimer = setInterval(() => {
           if (!ctx || muted || ctx.state !== 'running') return;
           const note = melody[step % melody.length];
-          if (note > 0) {
-            playTone(note, 0.28, 'triangle', 0.032);
-          }
+          if (note > 0) playTone(note, 0.28, 'triangle', 0.032);
           if (step % 8 === 0) {
             const b = bass[Math.floor(step / 8) % bass.length];
             playTone(b, 0.85, 'sine', 0.04);
@@ -442,17 +459,11 @@
           init();
           playTone(260, 0.18, 'triangle', 0.1, 560);
         },
-        land() {
-          playTone(130, 0.09, 'sine', 0.06, 75);
-        },
-        fall() {
-          init();
-          playTone(340, 0.45, 'sawtooth', 0.06, 95);
-        },
+        land() { playTone(130, 0.09, 'sine', 0.06, 75); },
+        fall() { init(); playTone(340, 0.45, 'sawtooth', 0.06, 95); },
         win() {
           init();
-          const notes = [523.25, 659.25, 783.99, 1046.5];
-          notes.forEach((n, i) => setTimeout(() => playTone(n, 0.35, 'triangle', 0.11), i * 110));
+          [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => setTimeout(() => playTone(n, 0.35, 'triangle', 0.11), i * 110));
         },
         buy() {
           init();
@@ -462,7 +473,6 @@
       };
     })();
 
-    // Entsperrt Audio beim ersten Tipp/Klick auf der Seite
     ['pointerdown', 'keydown'].forEach(evt => {
       window.addEventListener(evt, () => AudioEngine.unlock(), { once: true });
     });
@@ -470,11 +480,11 @@
     // =========================================================================
     // SAVE STATE
     // =========================================================================
-    const SAVE_KEY = 'sky_roll_3d_kula_v4';
+    const SAVE_KEY = 'sky_roll_3d_biomes_v5';
     const DEFAULT_SAVE = {
       coins: 90,
       level: 0,
-      controlMode: 'keys', // 'keys' | 'gyro'
+      controlMode: 'keys',
       upgrades: { speed: 1, grip: 1, jump: 1 },
       ownedSkins: ['beach'],
       skin: 'beach'
@@ -510,175 +520,161 @@
     ];
 
     // =========================================================================
-    // PROCEDURAL TEXTURES (Himmelskugel, Wolken, Münzen, Steine)
+    // PROCEDURAL TEXTURES & BIOMES
     // =========================================================================
-    function createSkyDomeTexture() {
+    function createSkyTexture(theme) {
       const c = document.createElement('canvas');
       c.width = 1024;
       c.height = 512;
       const ctx = c.getContext('2d');
-
-      // Kräftiger blauer Himmel oben -> strahlendes Hellblau am Horizont
       const g = ctx.createLinearGradient(0, 0, 0, 512);
-      g.addColorStop(0.0,  '#0b3b96');
-      g.addColorStop(0.28, '#1e64d6');
-      g.addColorStop(0.46, '#4fa3f7');
-      g.addColorStop(0.54, '#a6dcff');
-      g.addColorStop(0.65, '#8bc8fb');
-      g.addColorStop(1.0,  '#3d85d8');
+
+      if (theme === 'sky') {
+        g.addColorStop(0.0,  '#06286b');
+        g.addColorStop(0.35, '#134ea8');
+        g.addColorStop(0.55, '#2b7be0');
+        g.addColorStop(0.75, '#4da3f5');
+        g.addColorStop(1.0,  '#1d5bb8');
+      } else if (theme === 'city') {
+        g.addColorStop(0.0,  '#050714');
+        g.addColorStop(0.42, '#0f172a');
+        g.addColorStop(0.58, '#311a4f');
+        g.addColorStop(0.75, '#581c87');
+        g.addColorStop(1.0,  '#090d1a');
+      } else if (theme === 'jungle') {
+        g.addColorStop(0.0,  '#064e3b');
+        g.addColorStop(0.38, '#0f766e');
+        g.addColorStop(0.56, '#15803d');
+        g.addColorStop(0.78, '#166534');
+        g.addColorStop(1.0,  '#052e16');
+      } else if (theme === 'space') {
+        g.addColorStop(0.0,  '#02040a');
+        g.addColorStop(0.5,  '#090e26');
+        g.addColorStop(1.0,  '#02040a');
+      } else if (theme === 'waterpark') {
+        g.addColorStop(0.0,  '#0369a1');
+        g.addColorStop(0.38, '#0284c7');
+        g.addColorStop(0.58, '#06b6d4');
+        g.addColorStop(0.85, '#0ea5e9');
+        g.addColorStop(1.0,  '#0369a1');
+      }
+
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, 1024, 512);
 
-      // Gemalte weiße Schönwetterwolken am oberen Horizontband
-      function paintCloud(x, y, size) {
-        for (let i = 0; i < 8; i++) {
-          const ox = (Math.random() - 0.5) * size * 1.4;
-          const oy = (Math.random() - 0.5) * size * 0.32;
-          const r = size * (0.28 + Math.random() * 0.28);
-          const cg = ctx.createRadialGradient(x + ox, y + oy - r * 0.2, r * 0.1, x + ox, y + oy, r);
-          cg.addColorStop(0, 'rgba(255,255,255,0.92)');
-          cg.addColorStop(0.6, 'rgba(235,246,255,0.55)');
-          cg.addColorStop(1, 'rgba(200,230,255,0)');
-          ctx.fillStyle = cg;
+      // Sterne für Space & City
+      if (theme === 'space' || theme === 'city') {
+        const count = theme === 'space' ? 420 : 140;
+        for (let i = 0; i < count; i++) {
+          const sx = Math.random() * 1024;
+          const sy = Math.random() * (theme === 'space' ? 512 : 250);
+          const r = Math.random() * (theme === 'space' ? 2.2 : 1.5);
+          ctx.fillStyle = `rgba(255,255,255,${0.4 + Math.random() * 0.6})`;
           ctx.beginPath();
-          ctx.arc(x + ox, y + oy, r, 0, Math.PI * 2);
+          ctx.arc(sx, sy, r, 0, Math.PI * 2);
           ctx.fill();
+        }
+        if (theme === 'space') {
+          // Farbiges Nebel-Band
+          const neb = ctx.createRadialGradient(500, 220, 20, 500, 220, 280);
+          neb.addColorStop(0, 'rgba(168,85,247,0.35)');
+          neb.addColorStop(0.5, 'rgba(56,189,248,0.18)');
+          neb.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = neb;
+          ctx.fillRect(0, 0, 1024, 512);
         }
       }
 
-      for (let i = 0; i < 20; i++) {
-        paintCloud(Math.random() * 1024, 215 + Math.random() * 55, 55 + Math.random() * 50);
+      // Dezente Sonne bei Tag-Biomen
+      if (theme === 'sky' || theme === 'waterpark' || theme === 'jungle') {
+        const sg = ctx.createRadialGradient(250, 145, 5, 250, 145, 85);
+        sg.addColorStop(0, 'rgba(255,255,220,0.95)');
+        sg.addColorStop(0.25, 'rgba(255,245,180,0.55)');
+        sg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.arc(250, 145, 85, 0, Math.PI * 2);
+        ctx.fill();
       }
-
-      // Klare warme Sonne
-      const sx = 240, sy = 150;
-      const sg = ctx.createRadialGradient(sx, sy, 6, sx, sy, 110);
-      sg.addColorStop(0.0, 'rgba(255,255,235,1)');
-      sg.addColorStop(0.2, 'rgba(255,244,185,0.85)');
-      sg.addColorStop(0.5, 'rgba(255,235,150,0.2)');
-      sg.addColorStop(1.0, 'rgba(255,255,255,0)');
-      ctx.fillStyle = sg;
-      ctx.beginPath();
-      ctx.arc(sx, sy, 110, 0, Math.PI * 2);
-      ctx.fill();
 
       return new THREE.CanvasTexture(c);
     }
 
     function createCloudSpriteTexture() {
       const c = document.createElement('canvas');
-      c.width = 256;
-      c.height = 128;
+      c.width = 256; c.height = 128;
       const ctx = c.getContext('2d');
-
-      const puffs = [
-        [68, 78, 42], [112, 52, 48], [160, 62, 44], [194, 80, 34], [128, 82, 40]
-      ];
-      puffs.forEach(([x, y, r]) => {
-        const g = ctx.createRadialGradient(x, y - 6, r * 0.1, x, y, r);
-        g.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-        g.addColorStop(0.55, 'rgba(235, 245, 255, 0.6)');
-        g.addColorStop(1, 'rgba(215, 235, 255, 0)');
+      [[68, 78, 36], [112, 56, 42], [160, 64, 38], [190, 80, 28], [128, 82, 34]].forEach(([x, y, r]) => {
+        const g = ctx.createRadialGradient(x, y - 5, r * 0.1, x, y, r);
+        g.addColorStop(0, 'rgba(255,255,255,0.85)');
+        g.addColorStop(0.55, 'rgba(225,240,255,0.45)');
+        g.addColorStop(1, 'rgba(200,225,255,0)');
         ctx.fillStyle = g;
         ctx.beginPath();
         ctx.arc(x, y, r, 0, Math.PI * 2);
         ctx.fill();
       });
-
       return new THREE.CanvasTexture(c);
     }
 
-    function createCoinFaceTexture() {
-      const c = document.createElement('canvas');
-      c.width = 256;
-      c.height = 256;
-      const ctx = c.getContext('2d');
-
-      // Sattes, leuchtendes Spielgold
-      const g = ctx.createRadialGradient(110, 96, 10, 128, 128, 128);
-      g.addColorStop(0, '#fef9c3');
-      g.addColorStop(0.42, '#fde047');
-      g.addColorStop(0.82, '#eab308');
-      g.addColorStop(1, '#ca8a04');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, 256, 256);
-
-      // Heller Außenring
-      ctx.strokeStyle = '#fef08a';
-      ctx.lineWidth = 14;
-      ctx.beginPath();
-      ctx.arc(128, 128, 104, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // Dezente Präge-Vertiefung
-      ctx.strokeStyle = '#b45309';
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.arc(128, 128, 86, 0, Math.PI * 2);
-      ctx.stroke();
-
-      // Klassischer Münz-Stern in der Mitte
-      ctx.fillStyle = '#fef9c3';
-      ctx.strokeStyle = '#b45309';
-      ctx.lineWidth = 4;
-      drawStar(ctx, 128, 128, 5, 50, 24);
-      ctx.fill();
-      ctx.stroke();
-
-      return new THREE.CanvasTexture(c);
-    }
-
-    function drawStar(ctx, cx, cy, spikes, outerR, innerR) {
-      let rot = (Math.PI / 2) * 3;
-      const step = Math.PI / spikes;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - outerR);
-      for (let i = 0; i < spikes; i++) {
-        ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
-        rot += step;
-        ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
-        rot += step;
-      }
-      ctx.closePath();
-    }
-
-    function createStoneTexture(isBrick = false) {
+    function createBlockTexture(theme, isAlt = false) {
       const c = document.createElement('canvas');
       c.width = 512; c.height = 512;
       const ctx = c.getContext('2d');
 
-      ctx.fillStyle = isBrick ? '#4a2b22' : '#574a3a';
-      ctx.fillRect(0, 0, 512, 512);
-
-      const rows = 4;
-      const rowH = 512 / rows;
-      for (let r = 0; r < rows; r++) {
-        const cols = 3 + (r % 2);
-        const colW = 512 / cols;
-        for (let col = 0; col < cols; col++) {
-          const offset = (r % 2) * (colW * 0.35);
-          const x = ((col * colW + offset) % 512);
-          const w = colW - 8;
-          const h = rowH - 8;
-
-          const baseHue = isBrick ? 12 + Math.random() * 14 : 33 + Math.random() * 10;
-          const baseSat = isBrick ? 45 + Math.random() * 15 : 22 + Math.random() * 14;
-          const baseLit = isBrick ? 38 + Math.random() * 14 : 58 + Math.random() * 14;
-
-          ctx.fillStyle = `hsl(${baseHue}, ${baseSat}%, ${baseLit}%)`;
-          roundRect(ctx, x + 4, r * rowH + 4, w, h, 8);
+      if (theme === 'sky') {
+        ctx.fillStyle = isAlt ? '#4a2b22' : '#574a3a';
+        ctx.fillRect(0, 0, 512, 512);
+        for (let r = 0; r < 4; r++) {
+          const cols = 3 + (r % 2), cw = 512 / cols, rh = 128;
+          for (let col = 0; col < cols; col++) {
+            const x = (col * cw + (r % 2) * cw * 0.35) % 512;
+            ctx.fillStyle = isAlt
+              ? `hsl(${12 + Math.random() * 14}, ${48}%, ${38 + Math.random() * 12}%)`
+              : `hsl(${33 + Math.random() * 10}, ${24}%, ${54 + Math.random() * 12}%)`;
+            roundRect(ctx, x + 4, r * rh + 4, cw - 8, rh - 8, 8);
+            ctx.fill();
+          }
+        }
+      } else if (theme === 'city') {
+        ctx.fillStyle = isAlt ? '#1e293b' : '#0f172a';
+        ctx.fillRect(0, 0, 512, 512);
+        ctx.strokeStyle = isAlt ? '#f43f5e' : '#38bdf8';
+        ctx.lineWidth = 10;
+        ctx.strokeRect(10, 10, 492, 492);
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+        ctx.lineWidth = 4;
+        for (let i = 128; i < 512; i += 128) {
+          ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
+        }
+      } else if (theme === 'jungle') {
+        ctx.fillStyle = isAlt ? '#451a03' : '#14532d';
+        ctx.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 12; i++) {
+          ctx.fillStyle = isAlt ? `hsl(28, 65%, ${24 + Math.random() * 12}%)` : `hsl(${120 + Math.random() * 25}, 45%, ${28 + Math.random() * 14}%)`;
+          roundRect(ctx, (i % 3) * 170 + 6, Math.floor(i / 3) * 128 + 6, 158, 116, 10);
           ctx.fill();
-
-          ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(x + 10, r * rowH + 8);
-          ctx.lineTo(x + w - 4, r * rowH + 8);
-          ctx.stroke();
-
-          for (let i = 0; i < 45; i++) {
-            ctx.fillStyle = Math.random() > 0.5 ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.09)';
-            ctx.fillRect(x + 6 + Math.random() * (w - 10), r * rowH + 6 + Math.random() * (h - 10), 4, 4);
+        }
+      } else if (theme === 'space') {
+        ctx.fillStyle = isAlt ? '#312e81' : '#1e1b4b';
+        ctx.fillRect(0, 0, 512, 512);
+        ctx.strokeStyle = isAlt ? '#e879f9' : '#60a5fa';
+        ctx.lineWidth = 8;
+        ctx.strokeRect(14, 14, 484, 484);
+        ctx.strokeStyle = 'rgba(192,132,252,0.35)';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(90, 90, 332, 332);
+      } else { // waterpark
+        ctx.fillStyle = isAlt ? '#fb7185' : '#0284c7';
+        ctx.fillRect(0, 0, 512, 512);
+        for (let r = 0; r < 4; r++) {
+          for (let col = 0; col < 4; col++) {
+            ctx.fillStyle = isAlt
+              ? ((r + col) % 2 ? '#fda4af' : '#f43f5e')
+              : ((r + col) % 2 ? '#38bdf8' : '#7dd3fc');
+            roundRect(ctx, col * 128 + 5, r * 128 + 5, 118, 118, 8);
+            ctx.fill();
           }
         }
       }
@@ -702,21 +698,41 @@
       ctx.closePath();
     }
 
+    function createCoinFaceTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(110, 96, 10, 128, 128, 128);
+      g.addColorStop(0, '#fef9c3'); g.addColorStop(0.45, '#fde047'); g.addColorStop(0.85, '#eab308'); g.addColorStop(1, '#ca8a04');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256);
+
+      ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 14;
+      ctx.beginPath(); ctx.arc(128, 128, 104, 0, Math.PI * 2); ctx.stroke();
+
+      ctx.strokeStyle = '#b45309'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(128, 128, 86, 0, Math.PI * 2); ctx.stroke();
+
+      ctx.fillStyle = '#fef9c3'; ctx.strokeStyle = '#b45309'; ctx.lineWidth = 4;
+      let rot = (Math.PI / 2) * 3, step = Math.PI / 5;
+      ctx.beginPath(); ctx.moveTo(128, 78);
+      for (let i = 0; i < 5; i++) {
+        ctx.lineTo(128 + Math.cos(rot) * 50, 128 + Math.sin(rot) * 50); rot += step;
+        ctx.lineTo(128 + Math.cos(rot) * 24, 128 + Math.sin(rot) * 24); rot += step;
+      }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      return new THREE.CanvasTexture(c);
+    }
+
     function createBallTexture(skinId) {
       const c = document.createElement('canvas');
       c.width = 512; c.height = 256;
       const ctx = c.getContext('2d');
-
       if (skinId === 'beach') {
         const colors = ['#dc2626', '#f8fafc', '#2563eb', '#f8fafc', '#eab308', '#f8fafc'];
         const segW = 512 / colors.length;
-        colors.forEach((col, i) => {
-          ctx.fillStyle = col;
-          ctx.fillRect(i * segW, 0, segW + 1, 256);
-        });
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, 512, 26);
-        ctx.fillRect(0, 230, 512, 26);
+        colors.forEach((col, i) => { ctx.fillStyle = col; ctx.fillRect(i * segW, 0, segW + 1, 256); });
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 512, 26); ctx.fillRect(0, 230, 512, 26);
       } else if (skinId === 'gold') {
         const g = ctx.createLinearGradient(0, 0, 512, 256);
         g.addColorStop(0, '#fef08a'); g.addColorStop(0.5, '#eab308'); g.addColorStop(1, '#a16207');
@@ -736,30 +752,33 @@
           ctx.beginPath(); ctx.arc(Math.random() * 512, Math.random() * 256, 1.5 + Math.random() * 2, 0, Math.PI * 2); ctx.fill();
         }
       }
-
       return new THREE.CanvasTexture(c);
     }
 
     // =========================================================================
-    // LEVELS
+    // 5 LEVEL MIT EIGENEM BIOM
     // =========================================================================
     const LEVELS = [
       {
-        start: [0, 0],
-        goal: [0, -14],
+        theme: 'sky',
+        label: '🏛️ Sky Ruins',
+        fogColor: '#2c7ad8',
+        hemiSky: '#ffffff', hemiGround: '#1e40af', hemiInt: 0.9,
+        start: [0, 0], goal: [0, -14],
         blocks: [
-          [0, 0], [0, -1], [0, -2], [0, -3], [0, -4], [1, -4, 1],
-          [-1, -4], [-2, -4], [-2, -5], [-2, -6], [-2, -7], [-1, -7, 1],
-          [1, -7], [2, -7], [2, -8], [2, -9], [2, -10], [1, -10], [0, -10],
-          [0, -11], [0, -12, 1], [0, -13], [0, -14], [-1, -14, 1], [1, -14]
+          [0,0],[0,-1],[0,-2],[0,-3],[0,-4],[1,-4,1],
+          [-1,-4],[-2,-4],[-2,-5],[-2,-6],[-2,-7],[-1,-7,1],
+          [1,-7],[2,-7],[2,-8],[2,-9],[2,-10],[1,-10],[0,-10],
+          [0,-11],[0,-12,1],[0,-13],[0,-14],[-1,-14,1],[1,-14]
         ],
-        coins: [
-          [-2, -5], [-2, -6], [2, -8], [2, -9], [0, -12], [1, -14]
-        ]
+        coins: [[-2,-5],[-2,-6],[2,-8],[2,-9],[0,-12],[1,-14]]
       },
       {
-        start: [0, 0],
-        goal: [2, -16],
+        theme: 'city',
+        label: '🌃 Cyber City',
+        fogColor: '#1e1b4b',
+        hemiSky: '#a855f7', hemiGround: '#020617', hemiInt: 0.85,
+        start: [0, 0], goal: [2, -16],
         blocks: [
           [0,0],[0,-1],[0,-2],[1,-2,1],[2,-2],[2,-3],[2,-4],
           [2,-6],[2,-7],[1,-7],[0,-7],[-1,-7,1],[-1,-8],[-1,-9],
@@ -768,19 +787,49 @@
         coins: [[2,-3],[2,-7],[-1,-8],[1,-11],[2,-14]]
       },
       {
-        start: [0, 0],
-        goal: [-2, -16],
+        theme: 'jungle',
+        label: '🌴 Dschungel',
+        fogColor: '#0f5132',
+        hemiSky: '#bbf7d0', hemiGround: '#14532d', hemiInt: 0.95,
+        start: [0, 0], goal: [-2, -16],
         blocks: [
           [0,0],[0,-1],[0,-2],[-1,-2],[-2,-2,1],[-2,-3],[-2,-4],
           [-2,-6],[-1,-6],[0,-6],[1,-6],[2,-6,1],[2,-7],[2,-8],[2,-9],
           [1,-9],[0,-9],[0,-11],[0,-12],[-1,-12],[-2,-12,1],[-2,-14],[-2,-15],[-2,-16]
         ],
         coins: [[-2,-3],[1,-6],[2,-8],[0,-12],[-2,-15]]
+      },
+      {
+        theme: 'space',
+        label: '🚀 Weltraum',
+        fogColor: '#050817',
+        hemiSky: '#c084fc', hemiGround: '#0f172a', hemiInt: 0.85,
+        start: [0, 0], goal: [0, -18],
+        blocks: [
+          [0,0],[0,-1],[0,-2],[0,-4],[1,-4,1],[1,-5],[1,-6],
+          [-1,-6],[-1,-7],[-1,-8],[-1,-10],[0,-10],[1,-10,1],
+          [1,-12],[0,-12],[0,-13],[0,-14],[0,-16],[0,-17],[0,-18]
+        ],
+        coins: [[0,-2],[1,-5],[-1,-7],[1,-10],[0,-13],[0,-17]]
+      },
+      {
+        theme: 'waterpark',
+        label: '💦 Wasserpark',
+        fogColor: '#0284c7',
+        hemiSky: '#e0f2fe', hemiGround: '#0369a1', hemiInt: 1.0,
+        start: [0, 0], goal: [2, -18],
+        blocks: [
+          [0,0],[0,-1],[0,-2],[1,-2],[2,-2,1],[2,-3],[2,-4],
+          [0,-4],[-1,-4],[-2,-4,1],[-2,-5],[-2,-6],[-2,-8],
+          [-1,-8],[0,-8],[1,-8],[1,-9],[1,-10],[1,-12],
+          [2,-12,1],[2,-14],[2,-15],[2,-16],[2,-17],[2,-18]
+        ],
+        coins: [[2,-3],[-2,-5],[0,-8],[1,-10],[2,-14],[2,-17]]
       }
     ];
 
     // =========================================================================
-    // THREE.JS SCENE SETUP
+    // THREE.JS SETUP
     // =========================================================================
     const canvas = document.getElementById('game-canvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -790,72 +839,42 @@
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.Fog('#7cbff5', 42, 130);
+    scene.fog = new THREE.Fog('#2c7ad8', 50, 145);
 
-    const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 260);
+    const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 280);
 
-    // Echte 3D-Himmelskugel (BackSide) - funktioniert zuverlässig auf jedem Handy
-    const skyDome = new THREE.Mesh(
-      new THREE.SphereGeometry(140, 32, 24),
-      new THREE.MeshBasicMaterial({ map: createSkyDomeTexture(), side: THREE.BackSide, fog: false })
-    );
+    // Himmelskugel (wird pro Level neu texturiert)
+    const skyMat = new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false });
+    const skyDome = new THREE.Mesh(new THREE.SphereGeometry(140, 32, 24), skyMat);
     scene.add(skyDome);
 
-    // Licht
-    const hemi = new THREE.HemisphereLight('#ffffff', '#60a5fa', 1.15);
+    const hemi = new THREE.HemisphereLight('#ffffff', '#1e40af', 0.9);
     scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight('#fffbeb', 1.45);
+    const sun = new THREE.DirectionalLight('#fffbeb', 1.35);
     sun.position.set(14, 30, 14);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
-    sun.shadow.camera.near = 2;
-    sun.shadow.camera.far = 75;
-    sun.shadow.camera.left = -22;
-    sun.shadow.camera.right = 22;
-    sun.shadow.camera.top = 22;
-    sun.shadow.camera.bottom = -22;
+    sun.shadow.camera.near = 2; sun.shadow.camera.far = 75;
+    sun.shadow.camera.left = -22; sun.shadow.camera.right = 22;
+    sun.shadow.camera.top = 22; sun.shadow.camera.bottom = -22;
     scene.add(sun);
 
-    const stoneMat = new THREE.MeshStandardMaterial({ map: createStoneTexture(false), roughness: 0.82, metalness: 0.05 });
-    const brickMat = new THREE.MeshStandardMaterial({ map: createStoneTexture(true), roughness: 0.85, metalness: 0.05 });
-
-    // Entfernte, fluffige Wolken-Sprites (versperren nie den Weg)
-    const clouds = new THREE.Group();
     const cloudSpriteMat = new THREE.SpriteMaterial({
       map: createCloudSpriteTexture(),
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.72,
       depthWrite: false
     });
-    for (let i = 0; i < 20; i++) {
-      const sp = new THREE.Sprite(cloudSpriteMat);
-      const side = (i % 2 === 0 ? 1 : -1);
-      sp.position.set(side * (16 + Math.random() * 34), -12 + Math.random() * 18, -Math.random() * 75 + 6);
-      const scale = 14 + Math.random() * 14;
-      sp.scale.set(scale, scale * 0.5, 1);
-      clouds.add(sp);
-    }
-    scene.add(clouds);
 
-    // Strahlende Goldmünzen (ohne braunen Metall-Look)
     const coinFaceMat = new THREE.MeshStandardMaterial({
-      map: createCoinFaceTexture(),
-      metalness: 0.25,
-      roughness: 0.25,
-      emissive: '#f59e0b',
-      emissiveIntensity: 0.45
+      map: createCoinFaceTexture(), metalness: 0.25, roughness: 0.25, emissive: '#f59e0b', emissiveIntensity: 0.45
     });
     const coinRimMat = new THREE.MeshStandardMaterial({
-      color: '#fde047',
-      metalness: 0.35,
-      roughness: 0.2,
-      emissive: '#eab308',
-      emissiveIntensity: 0.4
+      color: '#fde047', metalness: 0.35, roughness: 0.2, emissive: '#eab308', emissiveIntensity: 0.4
     });
     const coinMaterials = [coinRimMat, coinFaceMat, coinFaceMat];
 
-    // Ball
     const BALL_R = 0.58;
     const ballMat = new THREE.MeshStandardMaterial({ map: createBallTexture(save.skin), roughness: 0.25, metalness: 0.08 });
     const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(BALL_R, 32, 32), ballMat);
@@ -864,7 +883,9 @@
     scene.add(ballMesh);
 
     const levelGroup = new THREE.Group();
+    const decorGroup = new THREE.Group();
     scene.add(levelGroup);
+    scene.add(decorGroup);
 
     const TILE = 2.0;
     const BLOCK_H = 1.1;
@@ -878,15 +899,30 @@
 
     function buildLevel(idx) {
       while (levelGroup.children.length) levelGroup.remove(levelGroup.children[0]);
+      while (decorGroup.children.length) decorGroup.remove(decorGroup.children[0]);
       activeBlocks = [];
       activeCoins = [];
       isWin = false;
 
       const data = LEVELS[idx % LEVELS.length];
-      const boxGeo = new THREE.BoxGeometry(TILE, BLOCK_H, TILE);
+      document.getElementById('biome-badge').textContent = data.label;
 
-      data.blocks.forEach(([gx, gz, isBrick]) => {
-        const m = new THREE.Mesh(boxGeo, isBrick ? brickMat : stoneMat);
+      // Himmel, Nebel & Licht passend zum Biom
+      if (skyMat.map) skyMat.map.dispose();
+      skyMat.map = createSkyTexture(data.theme);
+      skyMat.needsUpdate = true;
+
+      scene.fog.color.set(data.fogColor);
+      hemi.color.set(data.hemiSky);
+      hemi.groundColor.set(data.hemiGround);
+      hemi.intensity = data.hemiInt;
+
+      const mainMat = new THREE.MeshStandardMaterial({ map: createBlockTexture(data.theme, false), roughness: 0.78 });
+      const altMat  = new THREE.MeshStandardMaterial({ map: createBlockTexture(data.theme, true), roughness: 0.78 });
+
+      const boxGeo = new THREE.BoxGeometry(TILE, BLOCK_H, TILE);
+      data.blocks.forEach(([gx, gz, isAlt]) => {
+        const m = new THREE.Mesh(boxGeo, isAlt ? altMat : mainMat);
         m.position.set(gx * TILE, -BLOCK_H / 2, gz * TILE);
         m.receiveShadow = true;
         m.castShadow = true;
@@ -894,15 +930,56 @@
         activeBlocks.push({ x: gx * TILE, z: gz * TILE, half: TILE / 2 });
       });
 
-      // Deko-Blöcke weit entfernt
-      for (let i = 0; i < 10; i++) {
-        const dm = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 1.4), i % 2 ? stoneMat : brickMat);
-        dm.position.set((Math.random() > 0.5 ? 1 : -1) * (13 + Math.random() * 14), 1 + Math.random() * 8, -Math.random() * 42);
-        dm.rotation.set(Math.random(), Math.random(), 0);
-        levelGroup.add(dm);
+      // Biom-spezifische Dekoration im Hintergrund
+      if (data.theme === 'sky' || data.theme === 'waterpark') {
+        for (let i = 0; i < 18; i++) {
+          const sp = new THREE.Sprite(cloudSpriteMat);
+          const side = i % 2 === 0 ? 1 : -1;
+          sp.position.set(side * (18 + Math.random() * 34), -8 + Math.random() * 18, -Math.random() * 75 + 4);
+          const scale = 6 + Math.random() * 6; // deutlich kleinere, feinere Wolken!
+          sp.scale.set(scale, scale * 0.5, 1);
+          decorGroup.add(sp);
+        }
+      } else if (data.theme === 'city') {
+        const towerMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.6, emissive: '#1e1b4b', emissiveIntensity: 0.5 });
+        for (let i = 0; i < 20; i++) {
+          const h = 14 + Math.random() * 28;
+          const tw = new THREE.Mesh(new THREE.BoxGeometry(3.5, h, 3.5), towerMat);
+          const side = i % 2 === 0 ? 1 : -1;
+          tw.position.set(side * (12 + Math.random() * 24), -14 + h / 2, -Math.random() * 55 + 5);
+          decorGroup.add(tw);
+        }
+      } else if (data.theme === 'jungle') {
+        const trunkMat = new THREE.MeshStandardMaterial({ color: '#713f12', roughness: 0.9 });
+        const leafMat = new THREE.MeshStandardMaterial({ color: '#15803d', roughness: 0.8 });
+        for (let i = 0; i < 16; i++) {
+          const tree = new THREE.Group();
+          const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.55, 8, 8), trunkMat);
+          const lf = new THREE.Mesh(new THREE.DodecahedronGeometry(2.4), leafMat);
+          lf.position.y = 4.5;
+          tree.add(tr, lf);
+          const side = i % 2 === 0 ? 1 : -1;
+          tree.position.set(side * (10 + Math.random() * 18), -6 + Math.random() * 5, -Math.random() * 50 + 4);
+          decorGroup.add(tree);
+        }
+      } else if (data.theme === 'space') {
+        const planet = new THREE.Mesh(
+          new THREE.SphereGeometry(9, 28, 28),
+          new THREE.MeshStandardMaterial({ color: '#6366f1', emissive: '#312e81', emissiveIntensity: 0.35, roughness: 0.7 })
+        );
+        planet.position.set(-24, 14, -55);
+        decorGroup.add(planet);
+
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(11, 14.5, 36),
+          new THREE.MeshBasicMaterial({ color: '#c084fc', side: THREE.DoubleSide, transparent: true, opacity: 0.55 })
+        );
+        ring.rotation.x = Math.PI / 2.6;
+        ring.position.copy(planet.position);
+        decorGroup.add(ring);
       }
 
-      // Echte glänzende 3D-Münzen (sauber ohne Doppel-Halo)
+      // Münzen
       const coinGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.13, 32);
       data.coins.forEach(([gx, gz]) => {
         const coin = new THREE.Mesh(coinGeo, coinMaterials);
@@ -953,8 +1030,7 @@
 
     window.addEventListener('deviceorientation', (e) => {
       if (e.beta == null || e.gamma == null) return;
-      gyroCur.b = e.beta;
-      gyroCur.g = e.gamma;
+      gyroCur.b = e.beta; gyroCur.g = e.gamma;
       if (save.controlMode !== 'gyro') return;
       gyroVec.x = Math.max(-1, Math.min(1, (e.gamma - gyroOffset.g) / 22));
       gyroVec.z = Math.max(-1, Math.min(1, (e.beta - gyroOffset.b) / 22));
@@ -1021,13 +1097,10 @@
       document.getElementById('btn-audio').textContent = isMuted ? '🔇' : '🔊';
     };
 
-    document.getElementById('btn-calibrate').onclick = () => {
-      gyroOffset = { ...gyroCur };
-    };
-
+    document.getElementById('btn-calibrate').onclick = () => { gyroOffset = { ...gyroCur }; };
     document.getElementById('btn-reset').onclick = () => buildLevel(save.level);
 
-    // Shop UI
+    // Shop
     function renderShop() {
       persist();
       const uBox = document.getElementById('tab-upgrades');
@@ -1044,10 +1117,7 @@
         `;
         if (!max && save.coins >= cost) {
           row.querySelector('button').onclick = () => {
-            save.coins -= cost;
-            save.upgrades[u.key]++;
-            AudioEngine.buy();
-            renderShop();
+            save.coins -= cost; save.upgrades[u.key]++; AudioEngine.buy(); renderShop();
           };
         }
         uBox.appendChild(row);
@@ -1068,16 +1138,9 @@
           <button class="btn-action" ${active || (!owned && save.coins < s.cost) ? 'disabled' : ''}>${active ? 'Aktiv' : (owned ? 'Wählen' : '🪙 ' + s.cost)}</button>
         `;
         row.querySelector('button').onclick = () => {
-          if (owned) {
-            save.skin = s.id;
-          } else if (save.coins >= s.cost) {
-            save.coins -= s.cost;
-            save.ownedSkins.push(s.id);
-            save.skin = s.id;
-            AudioEngine.buy();
-          }
-          ballMat.map = createBallTexture(save.skin);
-          ballMat.needsUpdate = true;
+          if (owned) save.skin = s.id;
+          else if (save.coins >= s.cost) { save.coins -= s.cost; save.ownedSkins.push(s.id); save.skin = s.id; AudioEngine.buy(); }
+          ballMat.map = createBallTexture(save.skin); ballMat.needsUpdate = true;
           renderShop();
         };
         sBox.appendChild(row);
@@ -1115,9 +1178,7 @@
 
       if (!isWin) {
         let ix = 0, iz = 0;
-        if (save.controlMode === 'gyro') {
-          ix = gyroVec.x; iz = gyroVec.z;
-        }
+        if (save.controlMode === 'gyro') { ix = gyroVec.x; iz = gyroVec.z; }
         if (input.left) ix -= 1;
         if (input.right) ix += 1;
         if (input.up) iz -= 1;
@@ -1135,7 +1196,6 @@
         phys.vel.z *= Math.pow(drag, dt * 60);
 
         phys.vel.y -= 18 * dt;
-
         phys.pos.x += phys.vel.x * dt;
         phys.pos.y += phys.vel.y * dt;
         phys.pos.z += phys.vel.z * dt;
@@ -1164,7 +1224,6 @@
         ballMesh.rotation.x += phys.vel.z * dt / BALL_R;
         ballMesh.rotation.z -= phys.vel.x * dt / BALL_R;
 
-        // Münzen drehen & einsammeln
         activeCoins.forEach(c => {
           if (c.collected) return;
           c.mesh.rotation.y += dt * 3.0;
@@ -1178,7 +1237,6 @@
           }
         });
 
-        // Zielportal
         if (portalMesh) {
           portalMesh.rotation.z += dt * 1.4;
           if (phys.pos.distanceTo(portalPos) < 1.45) {
@@ -1197,9 +1255,8 @@
       camera.position.lerp(targetCam, 0.12);
       camera.lookAt(phys.pos.x, phys.pos.y + 0.35, phys.pos.z - 2.6);
 
-      // Himmelskugel bleibt immer zentriert um die Kamera
       skyDome.position.copy(camera.position);
-      clouds.position.x = Math.sin(t * 0.03) * 4;
+      decorGroup.position.x = Math.sin(t * 0.03) * 1.5;
 
       renderer.render(scene, camera);
     }
