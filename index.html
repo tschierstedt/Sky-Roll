@@ -28,7 +28,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: linear-gradient(180deg, #3b82f6 0%, #60a5fa 45%, #bae6fd 100%);
+      background: linear-gradient(180deg, #1d4ed8 0%, #3b82f6 45%, #bae6fd 100%);
     }
 
     #game-canvas {
@@ -364,7 +364,7 @@
     // =========================================================================
     // SAVE STATE
     // =========================================================================
-    const SAVE_KEY = 'sky_roll_3d_kula_v2';
+    const SAVE_KEY = 'sky_roll_3d_kula_v3';
     const DEFAULT_SAVE = {
       coins: 90,
       level: 0,
@@ -404,18 +404,139 @@
     ];
 
     // =========================================================================
-    // PROCEDURAL HIGH-DETAIL TEXTURES
+    // PROCEDURAL SKYBOX, CLOUD SPRITES & COIN TEXTURES
     // =========================================================================
+    function createSkyboxTexture() {
+      const c = document.createElement('canvas');
+      c.width = 1024;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+
+      // Deep zenith to bright horizon sky gradient
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, 512);
+      skyGrad.addColorStop(0.0,  '#1e57b5');
+      skyGrad.addColorStop(0.28, '#3b82f6');
+      skyGrad.addColorStop(0.48, '#8ec5fc');
+      skyGrad.addColorStop(0.55, '#e0f2fe');
+      skyGrad.addColorStop(0.65, '#bae6fd');
+      skyGrad.addColorStop(1.0,  '#7dd3fc');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, 1024, 512);
+
+      // Sun glow
+      const sx = 280, sy = 155;
+      const sunGrad = ctx.createRadialGradient(sx, sy, 8, sx, sy, 180);
+      sunGrad.addColorStop(0.0, 'rgba(255,255,240,1)');
+      sunGrad.addColorStop(0.12, 'rgba(255,248,200,0.85)');
+      sunGrad.addColorStop(0.35, 'rgba(255,240,170,0.28)');
+      sunGrad.addColorStop(1.0, 'rgba(255,255,255,0)');
+      ctx.fillStyle = sunGrad;
+      ctx.fillRect(0, 0, 1024, 512);
+
+      // Soft painted horizon cloud banks
+      function drawCloudBank(cx, cy, w, h, alpha) {
+        for (let i = 0; i < 9; i++) {
+          const ox = (Math.random() - 0.5) * w;
+          const oy = (Math.random() - 0.5) * h * 0.5;
+          const r = (0.35 + Math.random() * 0.45) * h;
+          const cg = ctx.createRadialGradient(cx + ox, cy + oy - r * 0.2, r * 0.1, cx + ox, cy + oy, r);
+          cg.addColorStop(0, `rgba(255,255,255,${alpha})`);
+          cg.addColorStop(0.6, `rgba(241,248,255,${alpha * 0.65})`);
+          cg.addColorStop(1, 'rgba(210,232,255,0)');
+          ctx.fillStyle = cg;
+          ctx.beginPath();
+          ctx.arc(cx + ox, cy + oy, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      for (let i = 0; i < 16; i++) {
+        drawCloudBank(Math.random() * 1024, 195 + Math.random() * 85, 130 + Math.random() * 120, 42 + Math.random() * 36, 0.72);
+      }
+      for (let i = 0; i < 10; i++) {
+        drawCloudBank(Math.random() * 1024, 285 + Math.random() * 60, 160 + Math.random() * 140, 50 + Math.random() * 30, 0.55);
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.mapping = THREE.EquirectangularReflectionMapping;
+      return tex;
+    }
+
+    function createCloudSpriteTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 128;
+      const ctx = c.getContext('2d');
+
+      const puffs = [
+        [68, 78, 42], [112, 54, 48], [160, 62, 44], [194, 80, 34], [128, 82, 40]
+      ];
+      puffs.forEach(([x, y, r]) => {
+        const g = ctx.createRadialGradient(x, y - 6, r * 0.1, x, y, r);
+        g.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+        g.addColorStop(0.55, 'rgba(235, 245, 255, 0.65)');
+        g.addColorStop(1, 'rgba(215, 235, 255, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createCoinFaceTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+
+      // Base radial gold
+      const g = ctx.createRadialGradient(100, 90, 12, 128, 128, 128);
+      g.addColorStop(0, '#fef9c3');
+      g.addColorStop(0.45, '#facc15');
+      g.addColorStop(0.85, '#ca8a04');
+      g.addColorStop(1, '#854d0e');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 256, 256);
+
+      // Embossed outer ring
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.arc(128, 128, 102, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#a16207';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(128, 128, 92, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Center vertical embossed bar / diamond emblem
+      ctx.fillStyle = '#fef9c3';
+      ctx.strokeStyle = '#a16207';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(128, 56);
+      ctx.lineTo(154, 128);
+      ctx.lineTo(128, 200);
+      ctx.lineTo(102, 128);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      return new THREE.CanvasTexture(c);
+    }
+
     function createStoneTexture(isBrick = false) {
       const c = document.createElement('canvas');
       c.width = 512; c.height = 512;
       const ctx = c.getContext('2d');
 
-      // Base mortar
       ctx.fillStyle = isBrick ? '#4a2b22' : '#574a3a';
       ctx.fillRect(0, 0, 512, 512);
 
-      // Draw weathered blocks
       const rows = 4;
       const rowH = 512 / rows;
       for (let r = 0; r < rows; r++) {
@@ -435,7 +556,6 @@
           roundRect(ctx, x + 4, r * rowH + 4, w, h, 8);
           ctx.fill();
 
-          // Subtle highlight top edge
           ctx.strokeStyle = 'rgba(255,255,255,0.22)';
           ctx.lineWidth = 3;
           ctx.beginPath();
@@ -443,7 +563,6 @@
           ctx.lineTo(x + w - 4, r * rowH + 8);
           ctx.stroke();
 
-          // Weathering speckles
           for (let i = 0; i < 45; i++) {
             ctx.fillStyle = Math.random() > 0.5 ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.09)';
             ctx.fillRect(x + 6 + Math.random() * (w - 10), r * rowH + 6 + Math.random() * (h - 10), 4, 4);
@@ -482,7 +601,6 @@
           ctx.fillStyle = col;
           ctx.fillRect(i * segW, 0, segW + 1, 256);
         });
-        // Polar caps
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, 512, 26);
         ctx.fillRect(0, 230, 512, 26);
@@ -510,9 +628,8 @@
     }
 
     // =========================================================================
-    // LEVELS (Tile size = 2x2)
+    // LEVELS
     // =========================================================================
-    // Each block: [gx, gz, isBrick?]
     const LEVELS = [
       {
         start: [0, 0],
@@ -560,21 +677,22 @@
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#5ca7e8');
-    scene.fog = new THREE.Fog('#9bd1fa', 24, 78);
+    const skyTex = createSkyboxTexture();
+    scene.background = skyTex;
+    scene.fog = new THREE.Fog('#9fd0f8', 32, 95);
 
-    const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 150);
+    const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 180);
 
     // Lights
-    const hemi = new THREE.HemisphereLight('#ffffff', '#60a5fa', 1.1);
+    const hemi = new THREE.HemisphereLight('#ffffff', '#60a5fa', 1.15);
     scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight('#fffbeb', 1.35);
-    sun.position.set(16, 30, 14);
+    const sun = new THREE.DirectionalLight('#fffbeb', 1.45);
+    sun.position.set(14, 30, 14);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
     sun.shadow.camera.near = 2;
-    sun.shadow.camera.far = 70;
+    sun.shadow.camera.far = 75;
     sun.shadow.camera.left = -22;
     sun.shadow.camera.right = 22;
     sun.shadow.camera.top = 22;
@@ -584,20 +702,43 @@
     const stoneMat = new THREE.MeshStandardMaterial({ map: createStoneTexture(false), roughness: 0.82, metalness: 0.05 });
     const brickMat = new THREE.MeshStandardMaterial({ map: createStoneTexture(true), roughness: 0.85, metalness: 0.05 });
 
-    // Clouds & floating ambient cubes
+    // Distant fluffy billboard clouds (never block the playable path)
     const clouds = new THREE.Group();
-    const cloudMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1, transparent: true, opacity: 0.85 });
-    for (let i = 0; i < 24; i++) {
-      const puff = new THREE.Group();
-      for (let j = 0; j < 4; j++) {
-        const m = new THREE.Mesh(new THREE.SphereGeometry(2.2 + Math.random() * 1.8, 12, 12), cloudMat);
-        m.position.set((Math.random() - 0.5) * 4, (Math.random() - 0.5) * 1.2, (Math.random() - 0.5) * 3);
-        puff.add(m);
-      }
-      puff.position.set((Math.random() - 0.5) * 70, -6 + Math.random() * 22, -Math.random() * 65 + 10);
-      clouds.add(puff);
+    const cloudSpriteMat = new THREE.SpriteMaterial({
+      map: createCloudSpriteTexture(),
+      transparent: true,
+      opacity: 0.82,
+      depthWrite: false
+    });
+    for (let i = 0; i < 22; i++) {
+      const sp = new THREE.Sprite(cloudSpriteMat);
+      const side = (i % 2 === 0 ? 1 : -1);
+      const distX = side * (16 + Math.random() * 34);
+      const posY = -14 + Math.random() * 20;
+      const posZ = -Math.random() * 75 + 6;
+      const scale = 14 + Math.random() * 14;
+      sp.position.set(distX, posY, posZ);
+      sp.scale.set(scale, scale * 0.5, 1);
+      clouds.add(sp);
     }
     scene.add(clouds);
+
+    // Coin materials (embossed face + shiny rim)
+    const coinFaceMat = new THREE.MeshStandardMaterial({
+      map: createCoinFaceTexture(),
+      metalness: 0.78,
+      roughness: 0.18,
+      emissive: '#d97706',
+      emissiveIntensity: 0.25
+    });
+    const coinRimMat = new THREE.MeshStandardMaterial({
+      color: '#fde047',
+      metalness: 0.85,
+      roughness: 0.22,
+      emissive: '#ca8a04',
+      emissiveIntensity: 0.2
+    });
+    const coinMaterials = [coinRimMat, coinFaceMat, coinFaceMat];
 
     // Ball
     const BALL_R = 0.58;
@@ -639,24 +780,34 @@
         activeBlocks.push({ x: gx * TILE, z: gz * TILE, half: TILE / 2 });
       });
 
-      // Decorative floating background blocks
+      // Decorative floating distant blocks
       for (let i = 0; i < 12; i++) {
         const dm = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 1.4), i % 2 ? stoneMat : brickMat);
-        dm.position.set((Math.random() > 0.5 ? 1 : -1) * (10 + Math.random() * 14), 1 + Math.random() * 8, -Math.random() * 40);
+        dm.position.set((Math.random() > 0.5 ? 1 : -1) * (12 + Math.random() * 14), 1 + Math.random() * 8, -Math.random() * 42);
         dm.rotation.set(Math.random(), Math.random(), 0);
         levelGroup.add(dm);
       }
 
-      // Coins
-      const coinGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.12, 20);
-      const coinMat = new THREE.MeshStandardMaterial({ color: '#facc15', metalness: 0.7, roughness: 0.2, emissive: '#a16207', emissiveIntensity: 0.25 });
+      // Detailed 3D Coins with glow halo
+      const coinGeo = new THREE.CylinderGeometry(0.44, 0.44, 0.11, 28);
+      const haloGeo = new THREE.RingGeometry(0.48, 0.62, 24);
+      const haloMat = new THREE.MeshBasicMaterial({ color: '#fef08a', transparent: true, opacity: 0.45, side: THREE.DoubleSide });
+
       data.coins.forEach(([gx, gz]) => {
-        const c = new THREE.Mesh(coinGeo, coinMat);
-        c.rotation.z = Math.PI / 2;
-        c.position.set(gx * TILE, 0.85, gz * TILE);
-        c.castShadow = true;
-        levelGroup.add(c);
-        activeCoins.push({ mesh: c, collected: false });
+        const cGroup = new THREE.Group();
+        cGroup.position.set(gx * TILE, 0.9, gz * TILE);
+
+        const coin = new THREE.Mesh(coinGeo, coinMaterials);
+        coin.rotation.z = Math.PI / 2;
+        coin.castShadow = true;
+        cGroup.add(coin);
+
+        const halo = new THREE.Mesh(haloGeo, haloMat);
+        halo.rotation.y = Math.PI / 2;
+        cGroup.add(halo);
+
+        levelGroup.add(cGroup);
+        activeCoins.push({ mesh: cGroup, collected: false });
       });
 
       // Goal Portal
@@ -737,7 +888,6 @@
     });
     document.getElementById('btn-jump').addEventListener('pointerdown', (e) => { e.preventDefault(); doJump(); });
 
-    // Mode switch
     function updateModeUI() {
       const isGyro = save.controlMode === 'gyro';
       document.getElementById('dpad').style.display = isGyro ? 'none' : 'grid';
@@ -873,15 +1023,12 @@
         phys.vel.x *= Math.pow(drag, dt * 60);
         phys.vel.z *= Math.pow(drag, dt * 60);
 
-        // Gravity
         phys.vel.y -= 18 * dt;
 
-        // Integrate
         phys.pos.x += phys.vel.x * dt;
         phys.pos.y += phys.vel.y * dt;
         phys.pos.z += phys.vel.z * dt;
 
-        // Check ground support
         let onAny = false;
         if (phys.pos.y <= BALL_R && phys.pos.y >= BALL_R - 0.8 && phys.vel.y <= 0) {
           for (const b of activeBlocks) {
@@ -895,21 +1042,19 @@
         }
         phys.onGround = onAny;
 
-        // Fall respawn
         if (phys.pos.y < -8) {
           resetBall();
         }
 
-        // Visual roll
         ballMesh.position.copy(phys.pos);
         ballMesh.rotation.x += phys.vel.z * dt / BALL_R;
         ballMesh.rotation.z -= phys.vel.x * dt / BALL_R;
 
-        // Coins
+        // Animated detailed coins
         activeCoins.forEach(c => {
           if (c.collected) return;
-          c.mesh.rotation.y += dt * 3;
-          c.mesh.position.y = 0.85 + Math.sin(t * 4 + c.mesh.position.x) * 0.12;
+          c.mesh.rotation.y += dt * 2.8;
+          c.mesh.position.y = 0.9 + Math.sin(t * 4 + c.mesh.position.x) * 0.14;
           if (phys.pos.distanceTo(c.mesh.position) < 1.1) {
             c.collected = true;
             c.mesh.visible = false;
@@ -932,13 +1077,11 @@
         }
       }
 
-      // Smooth Kula-style chase camera
       const targetCam = new THREE.Vector3(phys.pos.x * 0.85, phys.pos.y + 4.1, phys.pos.z + 6.6);
       camera.position.lerp(targetCam, 0.12);
       camera.lookAt(phys.pos.x, phys.pos.y + 0.35, phys.pos.z - 2.6);
 
-      // Slow cloud drift
-      clouds.position.x = Math.sin(t * 0.04) * 3;
+      clouds.position.x = Math.sin(t * 0.03) * 4;
 
       renderer.render(scene, camera);
     }
