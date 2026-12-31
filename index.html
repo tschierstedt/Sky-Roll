@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Sky Roll 3D - Ultimate Edition</title>
+  <title>Sky Roll 3D - Master Edition</title>
   <style>
     :root {
       --hud-bg: rgba(15, 23, 42, 0.78);
-      --hud-border: rgba(255, 255, 255, 0.28);
+      --hud-border: rgba(255, 255, 255, 0.25);
       --gold: #facc15;
       --accent: #38bdf8;
       --text: #ffffff;
@@ -27,7 +27,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #0f172a;
+      background: #050816;
     }
 
     #game-canvas {
@@ -39,9 +39,9 @@
     /* Top HUD */
     header {
       position: fixed;
-      top: 12px;
-      left: 12px;
-      right: 12px;
+      top: 10px;
+      left: 10px;
+      right: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -58,49 +58,77 @@
 
     .pill {
       background: var(--hud-bg);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border: 1px solid var(--hud-border);
       color: var(--text);
       border-radius: 999px;
-      padding: 7px 11px;
+      padding: 6px 11px;
       font-weight: 800;
       font-size: 13px;
       display: flex;
       align-items: center;
       gap: 5px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
     }
 
     button.pill { cursor: pointer; transition: transform 0.1s; }
-    button.pill:active { transform: scale(0.94); }
+    button.pill:active { transform: scale(0.93); }
     .coin-val { color: #fde047; }
 
-    #biome-badge {
+    /* Sub-HUD: Biome + Keys */
+    #sub-hud {
       position: fixed;
-      top: 56px;
+      top: 52px;
       left: 50%;
       transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 19;
+    }
+
+    .sub-pill {
       background: rgba(15, 23, 42, 0.72);
       backdrop-filter: blur(8px);
       border: 1px solid rgba(255,255,255,0.22);
       color: #f8fafc;
       font-size: 12px;
       font-weight: 800;
-      padding: 5px 14px;
+      padding: 4px 12px;
       border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      white-space: nowrap;
+    }
+
+    #toast {
+      position: fixed;
+      top: 92px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(34, 197, 94, 0.92);
+      color: #052e16;
+      font-weight: 900;
+      font-size: 13px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      opacity: 0;
       pointer-events: none;
-      z-index: 19;
-      letter-spacing: 0.4px;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+      transition: all 0.25s ease;
+      z-index: 30;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
 
     /* Controls */
     .controls-layer {
       position: fixed;
-      bottom: 18px;
-      left: 16px;
-      right: 16px;
+      bottom: 16px;
+      left: 14px;
+      right: 14px;
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
@@ -119,7 +147,7 @@
     .dpad-btn {
       background: rgba(15, 23, 42, 0.78);
       backdrop-filter: blur(8px);
-      border: 1.5px solid rgba(255, 255, 255, 0.32);
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
       border-radius: 14px;
       color: white;
       font-size: 20px;
@@ -133,7 +161,7 @@
     .dpad-btn:active, .dpad-btn.active {
       background: rgba(56, 189, 248, 0.92);
       color: #0f172a;
-      transform: scale(0.94);
+      transform: scale(0.93);
     }
 
     .dpad-up { grid-column: 2; grid-row: 1; }
@@ -155,7 +183,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), 0 0 20px rgba(250, 204, 21, 0.5);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), 0 0 22px rgba(250, 204, 21, 0.5);
       cursor: pointer;
     }
 
@@ -179,8 +207,8 @@
     .overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.72);
-      backdrop-filter: blur(8px);
+      background: rgba(10, 15, 30, 0.76);
+      backdrop-filter: blur(10px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -201,7 +229,7 @@
       overflow-y: auto;
       color: white;
       text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
     }
 
     h2 { margin: 0 0 6px; font-size: 22px; }
@@ -242,6 +270,14 @@
       width: 34px; height: 34px; border-radius: 50%;
       border: 2px solid rgba(255,255,255,0.4); flex-shrink: 0;
     }
+    .level-picker {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 14px;
+    }
+    .lvl-chip {
+      padding: 8px 0; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15);
+      background: #1e293b; color: white; font-weight: 800; cursor: pointer; font-size: 12px;
+    }
+    .lvl-chip.active { background: #38bdf8; color: #0f172a; border-color: #7dd3fc; }
   </style>
 </head>
 <body>
@@ -251,7 +287,7 @@
   <!-- HUD -->
   <header>
     <div class="hud-group">
-      <div class="pill">LVL <span id="hud-lvl">1</span></div>
+      <button class="pill" id="btn-levels" title="Level wählen">LVL <span id="hud-lvl">1</span> ▾</button>
       <div class="pill"><span class="coin-val">🪙</span> <span id="hud-coins">90</span></div>
     </div>
     <div class="hud-group">
@@ -262,7 +298,11 @@
     </div>
   </header>
 
-  <div id="biome-badge">🏛️ Sky Ruins</div>
+  <div id="sub-hud">
+    <div class="sub-pill" id="biome-badge">🏛️ Sky Ruins</div>
+    <div class="sub-pill" id="key-badge">🔑 0/2</div>
+  </div>
+  <div id="toast">Checkpoint erreicht!</div>
 
   <!-- Controls -->
   <div class="controls-layer">
@@ -284,11 +324,13 @@
     </button>
   </div>
 
-  <!-- Shop Modal -->
+  <!-- Shop & Level Modal -->
   <div class="overlay hidden" id="overlay-shop">
     <div class="modal">
-      <h2>🛒 Upgrade & Skins</h2>
+      <h2>🛒 Garage & Welten</h2>
       <p class="sub">Guthaben: <strong style="color:#fde047;">🪙 <span id="shop-coins">90</span></strong></p>
+
+      <div class="level-picker" id="level-picker"></div>
 
       <div class="tabs">
         <button class="tab active" data-tab="upgrades">Upgrades</button>
@@ -308,11 +350,10 @@
       <h2>🌀 Portal erreicht!</h2>
       <p class="sub" id="win-desc">Stark balanciert!</p>
       <button class="btn-primary" id="btn-next-lvl">Nächstes Level</button>
-      <button class="btn-secondary" id="btn-win-shop">Shop öffnen</button>
+      <button class="btn-secondary" id="btn-win-shop">Shop & Welten</button>
     </div>
   </div>
 
-  <!-- Three.js -->
   <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
 
   <script>
@@ -320,35 +361,31 @@
     // MULTI-THEME AUDIO ENGINE (5 eigene Musik-Themen + SFX)
     // =========================================================================
     const AudioEngine = (() => {
-      let ctx = null;
-      let muted = false;
-      let musicTimer = null;
-      let step = 0;
-      let currentTheme = 'sky';
+      let ctx = null, muted = false, musicTimer = null, step = 0, currentTheme = 'sky';
 
       const TRACKS = {
         sky: {
-          tempo: 220, type: 'triangle', bassType: 'sine',
+          tempo: 215, type: 'triangle', bassType: 'sine', vol: 0.032,
           melody: [523,0,659,784,659,0,523,0, 587,0,740,880,740,0,659,0, 494,0,659,784,988,0,784,0, 523,0,659,587,523,0,392,0],
           bass: [262, 294, 247, 196]
         },
         city: {
-          tempo: 155, type: 'sawtooth', bassType: 'sawtooth', vol: 0.022,
+          tempo: 148, type: 'sawtooth', bassType: 'sawtooth', vol: 0.02,
           melody: [220,220,330,0,262,0,330,294, 196,196,294,0,247,0,294,262, 175,175,262,0,220,0,262,247, 165,0,247,330,392,0,330,0],
           bass: [110, 98, 87, 82]
         },
         jungle: {
-          tempo: 185, type: 'sine', bassType: 'triangle', vol: 0.04,
+          tempo: 175, type: 'sine', bassType: 'triangle', vol: 0.04,
           melody: [392,440,0,523,0,440,392,0, 330,392,0,494,0,392,330,0, 349,392,0,523,0,440,392,0, 294,349,0,440,392,0,330,0],
           bass: [196, 165, 175, 147]
         },
         space: {
-          tempo: 280, type: 'sine', bassType: 'sine', vol: 0.032,
+          tempo: 265, type: 'sine', bassType: 'sine', vol: 0.032,
           melody: [330,0,494,0,659,0,740,0, 587,0,440,0,523,0,659,0, 294,0,440,0,587,0,659,0, 262,0,392,0,494,0,659,0],
           bass: [131, 147, 110, 123]
         },
         waterpark: {
-          tempo: 175, type: 'triangle', bassType: 'sine', vol: 0.036,
+          tempo: 168, type: 'triangle', bassType: 'sine', vol: 0.035,
           melody: [587,0,659,740,880,0,740,659, 523,0,659,784,659,0,523,0, 587,0,740,880,1047,0,880,740, 659,0,740,784,880,0,587,0],
           bass: [294, 262, 294, 220]
         }
@@ -367,20 +404,15 @@
       function playTone(freq, dur, type = 'sine', vol = 0.08, slideTo = null) {
         if (!ctx || muted || ctx.state !== 'running') return;
         const now = ctx.currentTime;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
         osc.type = type;
         osc.frequency.setValueAtTime(freq, now);
         if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
-
         gain.gain.setValueAtTime(0.0001, now);
         gain.gain.linearRampToValueAtTime(vol, now + 0.015);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + dur + 0.02);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now); osc.stop(now + dur + 0.02);
       }
 
       function startMusic() {
@@ -389,51 +421,39 @@
         musicTimer = setInterval(() => {
           if (!ctx || muted || ctx.state !== 'running') return;
           const note = tr.melody[step % tr.melody.length];
-          if (note > 0) playTone(note, (tr.tempo / 1000) * 1.15, tr.type, tr.vol || 0.032);
-          if (step % 8 === 0) {
-            const b = tr.bass[Math.floor(step / 8) % tr.bass.length];
-            playTone(b, (tr.tempo / 1000) * 3.8, tr.bassType, 0.038);
-          }
+          if (note > 0) playTone(note, (tr.tempo / 1000) * 1.15, tr.type, tr.vol);
+          if (step % 8 === 0) playTone(tr.bass[Math.floor(step / 8) % tr.bass.length], (tr.tempo / 1000) * 3.8, tr.bassType, 0.036);
           step++;
         }, tr.tempo);
       }
 
       return {
         unlock: init,
-        setTheme(t) {
-          if (currentTheme === t) return;
-          currentTheme = t;
-          step = 0;
-          if (ctx) startMusic();
-        },
-        toggleMute() {
-          muted = !muted;
-          if (!muted) init();
-          return muted;
-        },
-        coin() { init(); playTone(988, 0.09, 'sine', 0.12); setTimeout(() => playTone(1319, 0.2, 'sine', 0.12), 65); },
+        setTheme(t) { if (currentTheme === t) return; currentTheme = t; step = 0; if (ctx) startMusic(); },
+        toggleMute() { muted = !muted; if (!muted) init(); return muted; },
+        coin() { init(); playTone(988, 0.09, 'sine', 0.11); setTimeout(() => playTone(1319, 0.2, 'sine', 0.11), 65); },
+        key() { init(); [784, 1047, 1319].forEach((n, i) => setTimeout(() => playTone(n, 0.22, 'triangle', 0.12), i * 75)); },
+        checkpoint() { init(); playTone(659, 0.15, 'triangle', 0.1); setTimeout(() => playTone(988, 0.25, 'triangle', 0.1), 90); },
         jump() { init(); playTone(260, 0.18, 'triangle', 0.1, 560); },
-        boost() { init(); playTone(440, 0.22, 'sawtooth', 0.08, 1180); },
-        land() { playTone(130, 0.09, 'sine', 0.06, 75); },
+        pad() { init(); playTone(320, 0.3, 'sine', 0.12, 980); },
+        boost() { init(); playTone(440, 0.22, 'sawtooth', 0.07, 1180); },
+        bump() { init(); playTone(190, 0.14, 'square', 0.08, 95); },
+        crumble() { playTone(150, 0.12, 'sawtooth', 0.05, 80); },
+        land() { playTone(125, 0.08, 'sine', 0.05, 70); },
         fall() { init(); playTone(340, 0.45, 'sawtooth', 0.06, 95); },
-        win() {
-          init();
-          [523, 659, 784, 1047].forEach((n, i) => setTimeout(() => playTone(n, 0.35, 'triangle', 0.11), i * 105));
-        },
+        win() { init(); [523, 659, 784, 1047].forEach((n, i) => setTimeout(() => playTone(n, 0.35, 'triangle', 0.12), i * 100)); },
         buy() { init(); playTone(740, 0.1, 'sine', 0.1); setTimeout(() => playTone(1108, 0.16, 'sine', 0.1), 80); }
       };
     })();
 
-    ['pointerdown', 'keydown'].forEach(evt => {
-      window.addEventListener(evt, () => AudioEngine.unlock(), { once: true });
-    });
+    ['pointerdown', 'keydown'].forEach(evt => window.addEventListener(evt, () => AudioEngine.unlock(), { once: true }));
 
     // =========================================================================
     // SAVE STATE
     // =========================================================================
-    const SAVE_KEY = 'sky_roll_3d_ultimate_v6';
+    const SAVE_KEY = 'sky_roll_3d_master_v7';
     const DEFAULT_SAVE = {
-      coins: 90,
+      coins: 100,
       level: 0,
       controlMode: 'keys',
       upgrades: { speed: 1, grip: 1, jump: 1 },
@@ -455,6 +475,16 @@
       document.getElementById('hud-lvl').textContent = save.level + 1;
     }
 
+    let toastTimer = null;
+    function showToast(msg, color = '#22c55e') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.background = color;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+    }
+
     const SKINS = [
       { id: 'beach',  name: 'Kula Beach-Ball', cost: 0,   preview: 'conic-gradient(#ef4444 0 90deg, #ffffff 90deg 180deg, #3b82f6 180deg 270deg, #facc15 270deg)' },
       { id: 'gold',   name: 'Royal Gold',      cost: 60,  preview: 'radial-gradient(circle at 30% 30%, #fef08a, #ca8a04)' },
@@ -469,118 +499,8 @@
     ];
 
     // =========================================================================
-    // PROCEDURAL TEXTURES
+    // PROCEDURAL PBR TEXTURES (Diffuse + Bump Maps!)
     // =========================================================================
-    function createSkyTexture(theme) {
-      const c = document.createElement('canvas');
-      c.width = 1024; c.height = 512;
-      const ctx = c.getContext('2d');
-      const g = ctx.createLinearGradient(0, 0, 0, 512);
-
-      if (theme === 'sky') {
-        g.addColorStop(0.0, '#072a70'); g.addColorStop(0.38, '#195bb8'); g.addColorStop(0.65, '#4da3f5'); g.addColorStop(1.0, '#1e40af');
-      } else if (theme === 'city') {
-        g.addColorStop(0.0, '#040611'); g.addColorStop(0.45, '#111827'); g.addColorStop(0.68, '#3b0764'); g.addColorStop(1.0, '#020617');
-      } else if (theme === 'jungle') {
-        g.addColorStop(0.0, '#064e3b'); g.addColorStop(0.45, '#0f766e'); g.addColorStop(0.7, '#15803d'); g.addColorStop(1.0, '#052e16');
-      } else if (theme === 'space') {
-        g.addColorStop(0.0, '#01030a'); g.addColorStop(0.5, '#0a0f2c'); g.addColorStop(1.0, '#02030a');
-      } else {
-        g.addColorStop(0.0, '#0284c7'); g.addColorStop(0.45, '#0ea5e9'); g.addColorStop(0.75, '#22d3ee'); g.addColorStop(1.0, '#0369a1');
-      }
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, 1024, 512);
-
-      if (theme === 'space' || theme === 'city') {
-        const count = theme === 'space' ? 520 : 160;
-        for (let i = 0; i < count; i++) {
-          const r = Math.random() * (theme === 'space' ? 2.4 : 1.5);
-          ctx.fillStyle = `rgba(255,255,255,${0.4 + Math.random() * 0.6})`;
-          ctx.beginPath(); ctx.arc(Math.random() * 1024, Math.random() * (theme === 'space' ? 512 : 260), r, 0, Math.PI * 2); ctx.fill();
-        }
-        if (theme === 'space') {
-          const neb = ctx.createRadialGradient(540, 210, 20, 540, 210, 260);
-          neb.addColorStop(0, 'rgba(192,132,252,0.4)'); neb.addColorStop(0.5, 'rgba(56,189,248,0.2)'); neb.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = neb; ctx.fillRect(0, 0, 1024, 512);
-        }
-      }
-      return new THREE.CanvasTexture(c);
-    }
-
-    function createBlockTexture(theme, isAlt = false) {
-      const c = document.createElement('canvas');
-      c.width = 512; c.height = 512;
-      const ctx = c.getContext('2d');
-      if (theme === 'sky') {
-        ctx.fillStyle = isAlt ? '#4a2b22' : '#574a3a'; ctx.fillRect(0, 0, 512, 512);
-        for (let r = 0; r < 4; r++) {
-          const cols = 3 + (r % 2), cw = 512 / cols, rh = 128;
-          for (let col = 0; col < cols; col++) {
-            const x = (col * cw + (r % 2) * cw * 0.35) % 512;
-            ctx.fillStyle = isAlt ? `hsl(${12+Math.random()*12},48%,${38+Math.random()*12}%)` : `hsl(${34+Math.random()*10},24%,${54+Math.random()*12}%)`;
-            roundRect(ctx, x+4, r*rh+4, cw-8, rh-8, 8); ctx.fill();
-          }
-        }
-      } else if (theme === 'city') {
-        ctx.fillStyle = isAlt ? '#1e293b' : '#0f172a'; ctx.fillRect(0, 0, 512, 512);
-        ctx.strokeStyle = isAlt ? '#f43f5e' : '#22d3ee'; ctx.lineWidth = 12; ctx.strokeRect(10, 10, 492, 492);
-        ctx.strokeStyle = 'rgba(255,255,255,0.14)'; ctx.lineWidth = 4;
-        for (let i = 128; i < 512; i += 128) {
-          ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
-        }
-      } else if (theme === 'jungle') {
-        ctx.fillStyle = isAlt ? '#451a03' : '#14532d'; ctx.fillRect(0, 0, 512, 512);
-        for (let i = 0; i < 12; i++) {
-          ctx.fillStyle = isAlt ? `hsl(28,65%,${24+Math.random()*12}%)` : `hsl(${120+Math.random()*25},48%,${28+Math.random()*14}%)`;
-          roundRect(ctx, (i%3)*170+6, Math.floor(i/3)*128+6, 158, 116, 10); ctx.fill();
-        }
-      } else if (theme === 'space') {
-        ctx.fillStyle = isAlt ? '#312e81' : '#1e1b4b'; ctx.fillRect(0, 0, 512, 512);
-        ctx.strokeStyle = isAlt ? '#e879f9' : '#60a5fa'; ctx.lineWidth = 10; ctx.strokeRect(14, 14, 484, 484);
-        ctx.strokeStyle = 'rgba(192,132,252,0.4)'; ctx.lineWidth = 4; ctx.strokeRect(90, 90, 332, 332);
-      } else {
-        ctx.fillStyle = isAlt ? '#fb7185' : '#0284c7'; ctx.fillRect(0, 0, 512, 512);
-        for (let r = 0; r < 4; r++) {
-          for (let col = 0; col < 4; col++) {
-            ctx.fillStyle = isAlt ? ((r+col)%2 ? '#fda4af' : '#f43f5e') : ((r+col)%2 ? '#38bdf8' : '#7dd3fc');
-            roundRect(ctx, col*128+5, r*128+5, 118, 118, 8); ctx.fill();
-          }
-        }
-      }
-      const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      return tex;
-    }
-
-    function createBoostTexture() {
-      const c = document.createElement('canvas');
-      c.width = 256; c.height = 256;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 256, 256);
-      ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 18; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      for (let y = 80; y <= 200; y += 60) {
-        ctx.beginPath(); ctx.moveTo(60, y); ctx.lineTo(128, y - 48); ctx.lineTo(196, y); ctx.stroke();
-      }
-      return new THREE.CanvasTexture(c);
-    }
-
-    function createCityWindowTexture() {
-      const c = document.createElement('canvas');
-      c.width = 128; c.height = 256;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#0b1120'; ctx.fillRect(0, 0, 128, 256);
-      for (let y = 12; y < 248; y += 18) {
-        for (let x = 12; x < 118; x += 20) {
-          if (Math.random() > 0.35) {
-            ctx.fillStyle = Math.random() > 0.5 ? '#38bdf8' : (Math.random() > 0.5 ? '#facc15' : '#e879f9');
-            ctx.fillRect(x, y, 10, 10);
-          }
-        }
-      }
-      return new THREE.CanvasTexture(c);
-    }
-
     function roundRect(ctx, x, y, w, h, r) {
       ctx.beginPath(); ctx.moveTo(x+r, y); ctx.lineTo(x+w-r, y);
       ctx.quadraticCurveTo(x+w, y, x+w, y+r); ctx.lineTo(x+w, y+h-r);
@@ -589,9 +509,180 @@
       ctx.quadraticCurveTo(x, y, x+r, y); ctx.closePath();
     }
 
+    function createBlockMaterials(theme, isAlt = false) {
+      const c = document.createElement('canvas'), b = document.createElement('canvas');
+      c.width = b.width = 512; c.height = b.height = 512;
+      const ctx = c.getContext('2d'), bctx = b.getContext('2d');
+
+      bctx.fillStyle = '#181818'; bctx.fillRect(0, 0, 512, 512);
+
+      if (theme === 'sky') {
+        ctx.fillStyle = isAlt ? '#4a2b22' : '#574a3a'; ctx.fillRect(0, 0, 512, 512);
+        for (let r = 0; r < 4; r++) {
+          const cols = 3 + (r % 2), cw = 512 / cols, rh = 128;
+          for (let col = 0; col < cols; col++) {
+            const x = (col * cw + (r % 2) * cw * 0.35) % 512;
+            ctx.fillStyle = isAlt ? `hsl(${13+Math.random()*10},50%,${38+Math.random()*12}%)` : `hsl(${35+Math.random()*9},26%,${55+Math.random()*12}%)`;
+            roundRect(ctx, x+5, r*rh+5, cw-10, rh-10, 8); ctx.fill();
+            bctx.fillStyle = '#dcdcdc';
+            roundRect(bctx, x+5, r*rh+5, cw-10, rh-10, 8); bctx.fill();
+            for (let i = 0; i < 40; i++) {
+              ctx.fillStyle = Math.random() > 0.5 ? 'rgba(0,0,0,0.09)' : 'rgba(255,255,255,0.1)';
+              ctx.fillRect(x+8+Math.random()*(cw-16), r*rh+8+Math.random()*(rh-16), 4, 4);
+            }
+          }
+        }
+      } else if (theme === 'city') {
+        ctx.fillStyle = '#0b1120'; ctx.fillRect(0, 0, 512, 512);
+        bctx.fillStyle = '#999999'; bctx.fillRect(14, 14, 484, 484);
+        ctx.strokeStyle = isAlt ? '#f43f5e' : '#22d3ee'; ctx.lineWidth = 14; ctx.strokeRect(10, 10, 492, 492);
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 4;
+        for (let i = 128; i < 512; i += 128) {
+          ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
+        }
+      } else if (theme === 'jungle') {
+        ctx.fillStyle = isAlt ? '#451a03' : '#2e3b2e'; ctx.fillRect(0, 0, 512, 512);
+        for (let r = 0; r < 4; r++) {
+          for (let col = 0; col < 3; col++) {
+            const x = col * 170, y = r * 128;
+            ctx.fillStyle = isAlt ? `hsl(26,58%,${26+Math.random()*12}%)` : `hsl(${85+Math.random()*25},28%,${34+Math.random()*12}%)`;
+            roundRect(ctx, x+6, y+6, 158, 116, 10); ctx.fill();
+            bctx.fillStyle = '#d0d0d0'; roundRect(bctx, x+6, y+6, 158, 116, 10); bctx.fill();
+            // Moos-Flecken
+            if (!isAlt && Math.random() > 0.3) {
+              ctx.fillStyle = 'rgba(34,197,94,0.45)';
+              ctx.beginPath(); ctx.arc(x+40+Math.random()*90, y+30+Math.random()*60, 18+Math.random()*20, 0, Math.PI*2); ctx.fill();
+            }
+          }
+        }
+      } else if (theme === 'space') {
+        ctx.fillStyle = isAlt ? '#2e1065' : '#0f172a'; ctx.fillRect(0, 0, 512, 512);
+        bctx.fillStyle = '#b0b0b0'; bctx.fillRect(20, 20, 472, 472);
+        ctx.strokeStyle = isAlt ? '#e879f9' : '#38bdf8'; ctx.lineWidth = 12; ctx.strokeRect(12, 12, 488, 488);
+        ctx.strokeStyle = 'rgba(148,163,184,0.3)'; ctx.lineWidth = 6; ctx.strokeRect(86, 86, 340, 340);
+      } else { // waterpark
+        ctx.fillStyle = '#e0f2fe'; ctx.fillRect(0, 0, 512, 512);
+        for (let r = 0; r < 4; r++) {
+          for (let col = 0; col < 4; col++) {
+            ctx.fillStyle = isAlt ? ((r+col)%2 ? '#fb7185' : '#f43f5e') : ((r+col)%2 ? '#0ea5e9' : '#38bdf8');
+            roundRect(ctx, col*128+5, r*128+5, 118, 118, 8); ctx.fill();
+            bctx.fillStyle = '#e8e8e8'; roundRect(bctx, col*128+5, r*128+5, 118, 118, 8); bctx.fill();
+          }
+        }
+      }
+
+      const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace;
+      const bumpMap = new THREE.CanvasTexture(b);
+      return new THREE.MeshStandardMaterial({
+        map, bumpMap, bumpScale: 0.08,
+        roughness: theme === 'waterpark' || theme === 'city' ? 0.35 : 0.72,
+        metalness: theme === 'space' || theme === 'city' ? 0.35 : 0.06
+      });
+    }
+
+    function createCrumbleMaterial() {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#78350f'; ctx.fillRect(0, 0, 256, 256);
+      ctx.fillStyle = '#b45309'; roundRect(ctx, 10, 10, 236, 236, 12); ctx.fill();
+      ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.moveTo(40, 20); ctx.lineTo(120, 110); ctx.lineTo(220, 80); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(120, 110); ctx.lineTo(90, 235); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(120, 110); ctx.lineTo(210, 210); ctx.stroke();
+      const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace;
+      return new THREE.MeshStandardMaterial({ map, roughness: 0.85 });
+    }
+
+    function createBoostMaterial() {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#064e3b'; ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 18; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      for (let y = 78; y <= 202; y += 62) {
+        ctx.beginPath(); ctx.moveTo(56, y); ctx.lineTo(128, y - 48); ctx.lineTo(200, y); ctx.stroke();
+      }
+      const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace;
+      return new THREE.MeshStandardMaterial({ map, emissive: '#22c55e', emissiveIntensity: 0.45, roughness: 0.25 });
+    }
+
+    function createJumpPadMaterial() {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#1e1b4b'; ctx.fillRect(0, 0, 256, 256);
+      const g = ctx.createRadialGradient(128, 128, 12, 128, 128, 110);
+      g.addColorStop(0, '#fef08a'); g.addColorStop(0.5, '#f97316'); g.addColorStop(1, '#7c2d12');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(128, 128, 106, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(128, 128, 72, 0, Math.PI * 2); ctx.stroke();
+      const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace;
+      return new THREE.MeshStandardMaterial({ map, emissive: '#f97316', emissiveIntensity: 0.55, roughness: 0.2 });
+    }
+
+    function createSkyTexture(theme) {
+      const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 0, 512);
+      if (theme === 'sky') {
+        g.addColorStop(0.0, '#072a70'); g.addColorStop(0.4, '#1d63c4'); g.addColorStop(0.62, '#60a5fa'); g.addColorStop(1.0, '#1e3a8a');
+      } else if (theme === 'city') {
+        g.addColorStop(0.0, '#02040a'); g.addColorStop(0.45, '#0f172a'); g.addColorStop(0.64, '#4c1d95'); g.addColorStop(0.76, '#be185d'); g.addColorStop(1.0, '#020617');
+      } else if (theme === 'jungle') {
+        g.addColorStop(0.0, '#0b3b2c'); g.addColorStop(0.42, '#0d9488'); g.addColorStop(0.62, '#fbbf24'); g.addColorStop(0.78, '#15803d'); g.addColorStop(1.0, '#052e16');
+      } else if (theme === 'space') {
+        g.addColorStop(0.0, '#010208'); g.addColorStop(0.5, '#090d26'); g.addColorStop(1.0, '#010208');
+      } else {
+        g.addColorStop(0.0, '#0284c7'); g.addColorStop(0.44, '#0ea5e9'); g.addColorStop(0.65, '#67e8f9'); g.addColorStop(1.0, '#0369a1');
+      }
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 1024, 512);
+
+      if (theme === 'space' || theme === 'city') {
+        const count = theme === 'space' ? 600 : 180;
+        for (let i = 0; i < count; i++) {
+          ctx.fillStyle = `rgba(255,255,255,${0.4 + Math.random() * 0.6})`;
+          ctx.beginPath(); ctx.arc(Math.random() * 1024, Math.random() * (theme === 'space' ? 512 : 250), Math.random() * 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+        if (theme === 'space') {
+          const neb = ctx.createRadialGradient(512, 200, 10, 512, 200, 320);
+          neb.addColorStop(0, 'rgba(192,132,252,0.45)'); neb.addColorStop(0.5, 'rgba(56,189,248,0.2)'); neb.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = neb; ctx.fillRect(0, 0, 1024, 512);
+        }
+      }
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createPlanetTexture(c1, c2, c3) {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 0, 256);
+      g.addColorStop(0, c1); g.addColorStop(0.35, c2); g.addColorStop(0.65, c3); g.addColorStop(1, c1);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 256);
+      for (let i = 0; i < 18; i++) {
+        ctx.fillStyle = i % 2 ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.12)';
+        ctx.fillRect(0, Math.random() * 256, 512, 4 + Math.random() * 14);
+      }
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createCityWindowTexture() {
+      const c = document.createElement('canvas'); c.width = 128; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#090e1c'; ctx.fillRect(0, 0, 128, 256);
+      for (let y = 10; y < 248; y += 16) {
+        for (let x = 10; x < 118; x += 18) {
+          if (Math.random() > 0.35) {
+            ctx.fillStyle = Math.random() > 0.5 ? '#38bdf8' : (Math.random() > 0.5 ? '#facc15' : '#f43f5e');
+            ctx.fillRect(x, y, 9, 9);
+          }
+        }
+      }
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
     function createCoinFaceTexture() {
-      const c = document.createElement('canvas');
-      c.width = 256; c.height = 256;
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
       const ctx = c.getContext('2d');
       const g = ctx.createRadialGradient(110, 96, 10, 128, 128, 128);
       g.addColorStop(0, '#fef9c3'); g.addColorStop(0.45, '#fde047'); g.addColorStop(0.85, '#eab308'); g.addColorStop(1, '#ca8a04');
@@ -606,12 +697,12 @@
         ctx.lineTo(128 + Math.cos(rot) * 24, 128 + Math.sin(rot) * 24); rot += step;
       }
       ctx.closePath(); ctx.fill(); ctx.stroke();
-      return new THREE.CanvasTexture(c);
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
     }
 
     function createBallTexture(skinId) {
-      const c = document.createElement('canvas');
-      c.width = 512; c.height = 256;
+      const c = document.createElement('canvas'); c.width = 512; c.height = 256;
       const ctx = c.getContext('2d');
       if (skinId === 'beach') {
         const colors = ['#dc2626', '#f8fafc', '#2563eb', '#f8fafc', '#eab308', '#f8fafc'];
@@ -637,84 +728,130 @@
           ctx.beginPath(); ctx.arc(Math.random() * 512, Math.random() * 256, 1.5 + Math.random() * 2, 0, Math.PI * 2); ctx.fill();
         }
       }
-      return new THREE.CanvasTexture(c);
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
     }
 
     // =========================================================================
-    // 5 LEVEL MIT MOVING PLATFORMS & BOOST-PADS
+    // 5 MULTI-ELEVATION LEVELS WITH KEYS, JUMP PADS, CRUMBLE, SWEEPERS, RAILS
     // =========================================================================
-    // block: [gx, gz, type] -> type: 0 normal, 1 alt, 2 boost
-    // mover: { gx, gz, rangeX, speed }
+    // block: [gx, y, gz, type, railDir?]
+    // type: 0 normal, 1 alt, 2 boost(-z), 3 jumpPad, 4 crumble
+    // railDir: 'L' | 'R' | 'LR'
     const LEVELS = [
       {
-        theme: 'sky', label: '🏛️ Sky Ruins', fogColor: '#2c7ad8',
-        hemiSky: '#ffffff', hemiGround: '#1e40af', hemiInt: 0.9,
-        start: [0, 0], goal: [0, -16],
+        theme: 'sky', label: '🏛️ Sky Ruins', fogColor: '#3b82f6',
+        hemiSky: '#fffbeb', hemiGround: '#1e40af', hemiInt: 0.85,
+        start: [0, 0, 0], goal: [0, 3.0, -21],
+        checkpoints: [[0, 1.5, -10]],
+        keys: [[-2, 0, -6], [2, 1.5, -14]],
         blocks: [
-          [0,0],[0,-1],[0,-2],[0,-3,2],[0,-5],[1,-5,1],
-          [-1,-5],[-2,-5],[-2,-6],[-2,-7],[-2,-8],[-1,-8,1],
-          [1,-8],[2,-8],[2,-9],[2,-10],[2,-11],[1,-11],[0,-11],
-          [0,-12],[0,-13,1],[0,-14],[0,-15],[0,-16],[-1,-16,1],[1,-16]
+          [0,0,0,0,'LR'], [0,0,-1,0,'LR'], [0,0,-2,0], [0,0,-3,2], [0,0,-5,0], [1,0,-5,1],
+          [-1,0,-5,0], [-2,0,-5,0], [-2,0,-6,1,'L'], [-2,0,-7,4], [-1,0,-7,4],
+          [0,0,-7,3], // Jump Pad hoch auf Y=1.5!
+          [0,1.5,-9,0], [0,1.5,-10,1], [0,1.5,-11,0],
+          [1,1.5,-11,0], [2,1.5,-11,0], [2,1.5,-12,0,'R'], [2,1.5,-13,0,'R'], [2,1.5,-14,1],
+          [1,1.5,-14,4], [0,1.5,-14,0], [0,1.5,-15,0], [0,1.5,-16,3], // Jump Pad hoch auf Y=3.0!
+          [0,3.0,-18,0,'LR'], [0,3.0,-19,0,'LR'], [0,3.0,-20,1], [0,3.0,-21,0], [-1,3.0,-21,1], [1,3.0,-21,1]
         ],
         movers: [],
-        coins: [[-2,-6],[-2,-7],[2,-9],[2,-10],[0,-13],[1,-16]]
+        sweepers: [{ gx: 0, y: 1.5, gz: -11, len: 2.3, speed: 1.9 }],
+        coins: [[0,0,-2], [-2,0,-5], [2,1.5,-12], [2,1.5,-13], [0,3.0,-18], [0,3.0,-19]]
       },
       {
         theme: 'city', label: '🌃 Cyber City', fogColor: '#1e1b4b',
         hemiSky: '#c084fc', hemiGround: '#020617', hemiInt: 0.9,
-        start: [0, 0], goal: [2, -18],
+        start: [0, 0, 0], goal: [0, 2.0, -23],
+        checkpoints: [[2, 1.0, -11]],
+        keys: [[-2, 1.0, -14], [2, 1.0, -8]],
         blocks: [
-          [0,0],[0,-1],[0,-2,2],[1,-2,1],[2,-2],[2,-3],
-          [2,-7],[1,-7],[0,-7],[-1,-7,1],[-1,-8],[-1,-9,2],
-          [-1,-12],[0,-12],[1,-12],[2,-12,1],[2,-13],[2,-14],[2,-16],[2,-17],[2,-18]
+          [0,0,0,0,'LR'], [0,0,-1,0], [0,0,-2,2], [1,0,-2,1], [2,0,-2,0], [2,0,-3,4], [2,0,-4,3],
+          [2,1.0,-6,0,'R'], [2,1.0,-7,0], [2,1.0,-8,1], [2,1.0,-11,0],
+          [1,1.0,-11,0], [0,1.0,-11,4], [-1,1.0,-11,0], [-2,1.0,-11,1],
+          [-2,1.0,-12,0,'L'], [-2,1.0,-13,0,'L'], [-2,1.0,-14,1],
+          [-1,1.0,-14,0], [0,1.0,-14,3],
+          [0,2.0,-16,0], [0,2.0,-17,2], [0,2.0,-19,0], [0,2.0,-20,0], [0,2.0,-22,0,'LR'], [0,2.0,-23,1]
         ],
-        movers: [{ gx: 2, gz: -5, rangeX: 2.2, speed: 1.6 }],
-        coins: [[2,-3],[2,-7],[-1,-8],[1,-12],[2,-14],[2,-17]]
+        movers: [
+          { gx: 2, y: 1.0, gz: -9.5, rangeX: 2.0, rangeY: 0, speed: 1.8 },
+          { gx: 0, y: 2.0, gz: -21, rangeX: 2.4, rangeY: 0, speed: 2.1 }
+        ],
+        sweepers: [{ gx: 0, y: 2.0, gz: -19, len: 2.4, speed: -2.2 }],
+        coins: [[2,0,-2], [2,1.0,-7], [-2,1.0,-12], [-2,1.0,-13], [0,2.0,-17], [0,2.0,-22]]
       },
       {
         theme: 'jungle', label: '🌴 Dschungel', fogColor: '#0f5132',
-        hemiSky: '#bbf7d0', hemiGround: '#14532d', hemiInt: 0.95,
-        start: [0, 0], goal: [-2, -18],
+        hemiSky: '#fef08a', hemiGround: '#14532d', hemiInt: 0.95,
+        start: [0, 0, 0], goal: [0, 2.5, -23],
+        checkpoints: [[0, 1.0, -11]],
+        keys: [[-2, 0, -5], [2, 1.0, -15]],
         blocks: [
-          [0,0],[0,-1],[0,-2],[-1,-2],[-2,-2,1],[-2,-3],[-2,-4],
-          [-2,-7],[-1,-7],[0,-7,2],[1,-7],[2,-7,1],[2,-8],[2,-9],
-          [1,-9],[0,-9],[0,-12],[0,-13],[-1,-13],[-2,-13,1],[-2,-15],[-2,-16],[-2,-17],[-2,-18]
+          [0,0,0,0,'LR'], [0,0,-1,0], [0,0,-2,1], [-1,0,-2,0], [-2,0,-2,0],
+          [-2,0,-3,4], [-2,0,-4,4], [-2,0,-5,1], [-1,0,-5,0], [0,0,-5,3],
+          [0,1.0,-7,0], [0,1.0,-8,0], [0,1.0,-11,1],
+          [1,1.0,-11,0], [2,1.0,-11,0], [2,1.0,-12,4], [2,1.0,-13,0,'R'], [2,1.0,-14,0,'R'], [2,1.0,-15,1],
+          [1,1.0,-15,0], [0,1.0,-15,3],
+          [0,2.5,-17,0], [0,2.5,-18,0], [0,2.5,-19,2], [0,2.5,-21,0,'LR'], [0,2.5,-22,0], [0,2.5,-23,1]
         ],
-        movers: [{ gx: -2, gz: -5.5, rangeX: 2.0, speed: 1.8 }],
-        coins: [[-2,-3],[1,-7],[2,-8],[0,-13],[-2,-16],[-2,-17]]
+        movers: [{ gx: 0, y: 1.0, gz: -9.5, rangeX: 2.2, rangeY: 0, speed: 1.9 }],
+        sweepers: [
+          { gx: 0, y: 1.0, gz: -8, len: 2.2, speed: 2.0 },
+          { gx: 0, y: 2.5, gz: -18, len: 2.3, speed: -2.2 }
+        ],
+        coins: [[-2,0,-3], [-2,0,-4], [2,1.0,-13], [2,1.0,-14], [0,2.5,-18], [0,2.5,-21]]
       },
       {
         theme: 'space', label: '🚀 Weltraum', fogColor: '#050817',
         hemiSky: '#c084fc', hemiGround: '#0f172a', hemiInt: 0.9,
-        start: [0, 0], goal: [0, -20],
+        start: [0, 0, 0], goal: [0, 3.0, -24],
+        checkpoints: [[0, 1.5, -12]],
+        keys: [[-2, 1.5, -9], [2, 1.5, -16]],
         blocks: [
-          [0,0],[0,-1],[0,-2,2],[0,-5],[1,-5,1],[1,-6],[1,-7],
-          [-1,-7],[-1,-8],[-1,-9],[-1,-12],[0,-12],[1,-12,1],
-          [1,-15],[0,-15],[0,-16],[0,-17,2],[0,-19],[0,-20]
+          [0,0,0,0,'LR'], [0,0,-1,0], [0,0,-2,2], [0,0,-4,3],
+          [0,1.5,-6,0], [0,1.5,-7,0], [-1,1.5,-7,4], [-2,1.5,-7,0], [-2,1.5,-8,0,'L'], [-2,1.5,-9,1],
+          [-1,1.5,-9,0], [0,1.5,-9,0], [0,1.5,-12,1],
+          [1,1.5,-12,0], [2,1.5,-12,0], [2,1.5,-13,4], [2,1.5,-14,4], [2,1.5,-15,0,'R'], [2,1.5,-16,1],
+          [1,1.5,-16,0], [0,1.5,-16,3],
+          [0,3.0,-18,0], [0,3.0,-19,0], [0,3.0,-22,0,'LR'], [0,3.0,-23,0], [0,3.0,-24,1]
         ],
         movers: [
-          { gx: 0, gz: -10.5, rangeX: 2.6, speed: 1.7 },
-          { gx: 0, gz: -13.5, rangeX: -2.4, speed: 1.9 }
+          { gx: 0, y: 1.5, gz: -10.5, rangeX: 2.3, rangeY: 0, speed: 2.0 },
+          { gx: 0, y: 3.0, gz: -20.5, rangeX: 2.6, rangeY: 0, speed: 2.3 }
         ],
-        coins: [[0,-2],[1,-6],[-1,-8],[1,-12],[0,-16],[0,-19]]
+        sweepers: [
+          { gx: 0, y: 1.5, gz: -7, len: 2.4, speed: 2.1 },
+          { gx: 0, y: 3.0, gz: -19, len: 2.4, speed: -2.4 }
+        ],
+        coins: [[0,0,-2], [-2,1.5,-8], [2,1.5,-13], [2,1.5,-15], [0,3.0,-19], [0,3.0,-23]]
       },
       {
         theme: 'waterpark', label: '💦 Wasserpark', fogColor: '#0284c7',
         hemiSky: '#e0f2fe', hemiGround: '#0369a1', hemiInt: 1.0,
-        start: [0, 0], goal: [2, -20],
+        start: [0, 0, 0], goal: [0, 3.0, -24],
+        checkpoints: [[0, 1.5, -12]],
+        keys: [[2, 0, -5], [-2, 1.5, -15]],
         blocks: [
-          [0,0],[0,-1],[0,-2,2],[1,-2],[2,-2,1],[2,-3],[2,-4],
-          [0,-4],[-1,-4],[-2,-4,1],[-2,-5],[-2,-6],[-2,-9],
-          [-1,-9],[0,-9],[1,-9],[1,-10],[1,-11,2],[1,-14],
-          [2,-14,1],[2,-16],[2,-17],[2,-18],[2,-19],[2,-20]
+          [0,0,0,0,'LR'], [0,0,-1,0], [0,0,-2,2], [1,0,-2,0], [2,0,-2,1], [2,0,-3,0,'R'], [2,0,-4,4], [2,0,-5,1],
+          [1,0,-5,0], [0,0,-5,3],
+          [0,1.5,-7,0], [0,1.5,-8,0], [0,1.5,-9,2], [0,1.5,-12,1],
+          [-1,1.5,-12,0], [-2,1.5,-12,0], [-2,1.5,-13,4], [-2,1.5,-14,0,'L'], [-2,1.5,-15,1],
+          [-1,1.5,-15,0], [0,1.5,-15,3],
+          [0,3.0,-17,0], [0,3.0,-18,0], [0,3.0,-21,0,'LR'], [0,3.0,-22,2], [0,3.0,-24,1]
         ],
-        movers: [{ gx: -2, gz: -7.5, rangeX: 2.2, speed: 1.8 }],
-        coins: [[2,-3],[-2,-5],[0,-9],[1,-10],[2,-16],[2,-19]]
+        movers: [
+          { gx: 0, y: 1.5, gz: -10.5, rangeX: 2.0, rangeY: 0, speed: 1.9 },
+          { gx: 0, y: 3.0, gz: -19.5, rangeX: 2.4, rangeY: 0, speed: 2.2 }
+        ],
+        sweepers: [
+          { gx: 0, y: 1.5, gz: -8, len: 2.3, speed: -2.0 },
+          { gx: 0, y: 3.0, gz: -18, len: 2.4, speed: 2.3 }
+        ],
+        coins: [[2,0,-3], [2,0,-4], [0,1.5,-9], [-2,1.5,-14], [0,3.0,-18], [0,3.0,-22]]
       }
     ];
 
     // =========================================================================
-    // THREE.JS SETUP
+    // THREE.JS RENDERER & LIGHTING
     // =========================================================================
     const canvas = document.getElementById('game-canvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -722,57 +859,132 @@
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.Fog('#2c7ad8', 55, 160);
-    const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 300);
+    scene.fog = new THREE.Fog('#3b82f6', 55, 165);
+    const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 320);
 
     const skyMat = new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false });
-    const skyDome = new THREE.Mesh(new THREE.SphereGeometry(150, 32, 24), skyMat);
+    const skyDome = new THREE.Mesh(new THREE.SphereGeometry(160, 32, 24), skyMat);
     scene.add(skyDome);
 
     const hemi = new THREE.HemisphereLight('#ffffff', '#1e40af', 0.9);
     scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight('#fffbeb', 1.4);
-    sun.position.set(16, 32, 16);
+    const sun = new THREE.DirectionalLight('#fffbeb', 1.45);
+    sun.position.set(18, 36, 18);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
-    sun.shadow.camera.near = 2; sun.shadow.camera.far = 80;
-    sun.shadow.camera.left = -24; sun.shadow.camera.right = 24;
-    sun.shadow.camera.top = 24; sun.shadow.camera.bottom = -24;
+    sun.shadow.camera.near = 2; sun.shadow.camera.far = 90;
+    sun.shadow.camera.left = -26; sun.shadow.camera.right = 26;
+    sun.shadow.camera.top = 26; sun.shadow.camera.bottom = -26;
     scene.add(sun);
 
-    const coinFaceMat = new THREE.MeshStandardMaterial({ map: createCoinFaceTexture(), metalness: 0.25, roughness: 0.25, emissive: '#f59e0b', emissiveIntensity: 0.45 });
-    const coinRimMat = new THREE.MeshStandardMaterial({ color: '#fde047', metalness: 0.35, roughness: 0.2, emissive: '#eab308', emissiveIntensity: 0.4 });
+    const coinFaceMat = new THREE.MeshStandardMaterial({ map: createCoinFaceTexture(), metalness: 0.35, roughness: 0.22, emissive: '#f59e0b', emissiveIntensity: 0.45 });
+    const coinRimMat = new THREE.MeshStandardMaterial({ color: '#fde047', metalness: 0.45, roughness: 0.2, emissive: '#eab308', emissiveIntensity: 0.4 });
     const coinMaterials = [coinRimMat, coinFaceMat, coinFaceMat];
-    const boostMat = new THREE.MeshStandardMaterial({ map: createBoostTexture(), emissive: '#16a34a', emissiveIntensity: 0.35, roughness: 0.3 });
+    const boostMat = createBoostMaterial();
+    const jumpPadMat = createJumpPadMaterial();
+    const crumbleMat = createCrumbleMaterial();
 
-    const BALL_R = 0.58;
-    const ballMat = new THREE.MeshStandardMaterial({ map: createBallTexture(save.skin), roughness: 0.25, metalness: 0.08 });
+    const BALL_R = 0.56;
+    const ballMat = new THREE.MeshStandardMaterial({ map: createBallTexture(save.skin), roughness: 0.2, metalness: 0.12 });
     const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(BALL_R, 32, 32), ballMat);
     ballMesh.castShadow = true; ballMesh.receiveShadow = true;
     scene.add(ballMesh);
 
     const levelGroup = new THREE.Group();
     const decorGroup = new THREE.Group();
-    scene.add(levelGroup);
-    scene.add(decorGroup);
+    const fxGroup = new THREE.Group();
+    scene.add(levelGroup, decorGroup, fxGroup);
+
+    // 3D Burst Particles
+    let burstParticles = [];
+    const sparkGeo = new THREE.BoxGeometry(0.16, 0.16, 0.16);
+    function spawnBurst(pos, color, count = 14) {
+      const mat = new THREE.MeshBasicMaterial({ color });
+      for (let i = 0; i < count; i++) {
+        const m = new THREE.Mesh(sparkGeo, mat);
+        m.position.copy(pos);
+        const a = Math.random() * Math.PI * 2, s = 2 + Math.random() * 4.5;
+        fxGroup.add(m);
+        burstParticles.push({ mesh: m, vx: Math.cos(a) * s, vy: 2.5 + Math.random() * 4, vz: Math.sin(a) * s, life: 0.65 });
+      }
+    }
+
+    // =========================================================================
+    // WORLD BUILDER (Architectural Props, Real Trees, Slides, Planets)
+    // =========================================================================
+    function createPalmTree(height) {
+      const g = new THREE.Group();
+      const trunkMat = new THREE.MeshStandardMaterial({ color: '#78350f', roughness: 0.9 });
+      const segs = 6;
+      for (let i = 0; i < segs; i++) {
+        const t = i / segs;
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.32 - t * 0.12, 0.38 - t * 0.12, height / segs + 0.1, 7), trunkMat);
+        cyl.position.set(Math.sin(t * 1.1) * 0.7, t * height + (height / segs) / 2, 0);
+        cyl.rotation.z = -0.18 * t;
+        g.add(cyl);
+      }
+      // 7 echte Palmwedel
+      const frondMat = new THREE.MeshStandardMaterial({ color: '#16a34a', roughness: 0.7, side: THREE.DoubleSide });
+      const topX = Math.sin(1.1) * 0.7;
+      for (let i = 0; i < 7; i++) {
+        const ang = (i / 7) * Math.PI * 2;
+        const frond = new THREE.Mesh(new THREE.ConeGeometry(0.7, 3.6, 4), frondMat);
+        frond.scale.set(1, 1, 0.18);
+        frond.position.set(topX + Math.cos(ang) * 1.5, height + 0.2, Math.sin(ang) * 1.5);
+        frond.rotation.y = -ang + Math.PI / 2;
+        frond.rotation.x = 1.15;
+        g.add(frond);
+      }
+      return g;
+    }
+
+    function createKeyMesh() {
+      const g = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ color: '#fde047', emissive: '#eab308', emissiveIntensity: 0.65, metalness: 0.6, roughness: 0.2 });
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.08, 10, 20), mat);
+      ring.position.y = 0.32;
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.62, 10), mat);
+      shaft.position.y = -0.12;
+      const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.08, 0.08), mat); b1.position.set(0.14, -0.24, 0);
+      const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.08, 0.08), mat); b2.position.set(0.12, -0.38, 0);
+      g.add(ring, shaft, b1, b2);
+      return g;
+    }
 
     const TILE = 2.0, BLOCK_H = 1.1;
-    let activeBlocks = [], activeMovers = [], activeCoins = [];
-    let portalMesh = null, portalPos = new THREE.Vector3();
-    let waterPlane = null;
-    let ambientParticles = null;
+    let activeBlocks = [], activeMovers = [], activeCoins = [], activeKeys = [], activeSweepers = [], activeCheckpoints = [], rails = [];
+    let portalMesh = null, portalRingMat = null, portalGlowMat = null, portalPos = new THREE.Vector3();
+    let waterPlane = null, spaceStation = null, trafficGroup = null, ambientParticles = null;
+    let spawnPoint = new THREE.Vector3();
+    let keysCollected = 0, totalKeys = 0;
 
     const phys = { pos: new THREE.Vector3(), vel: new THREE.Vector3(), onGround: false };
     let isWin = false;
 
+    function updateKeyHUD() {
+      const kb = document.getElementById('key-badge');
+      kb.textContent = `🔑 ${keysCollected}/${totalKeys}`;
+      kb.style.borderColor = keysCollected >= totalKeys ? '#4ade80' : 'rgba(255,255,255,0.22)';
+      if (portalRingMat && portalGlowMat) {
+        const open = keysCollected >= totalKeys;
+        portalRingMat.color.set(open ? '#4ade80' : '#ef4444');
+        portalRingMat.emissive.set(open ? '#22c55e' : '#dc2626');
+        portalGlowMat.color.set(open ? '#67e8f9' : '#7f1d1d');
+        portalGlowMat.opacity = open ? 0.7 : 0.35;
+      }
+    }
+
     function buildLevel(idx) {
       while (levelGroup.children.length) levelGroup.remove(levelGroup.children[0]);
       while (decorGroup.children.length) decorGroup.remove(decorGroup.children[0]);
-      activeBlocks = []; activeMovers = []; activeCoins = []; waterPlane = null; ambientParticles = null;
-      isWin = false;
+      activeBlocks = []; activeMovers = []; activeCoins = []; activeKeys = []; activeSweepers = []; activeCheckpoints = []; rails = [];
+      waterPlane = null; spaceStation = null; trafficGroup = null; ambientParticles = null;
+      isWin = false; keysCollected = 0;
 
       const data = LEVELS[idx % LEVELS.length];
       document.getElementById('biome-badge').textContent = data.label;
@@ -783,199 +995,284 @@
       scene.fog.color.set(data.fogColor);
       hemi.color.set(data.hemiSky); hemi.groundColor.set(data.hemiGround); hemi.intensity = data.hemiInt;
 
-      const mainMat = new THREE.MeshStandardMaterial({ map: createBlockTexture(data.theme, false), roughness: 0.72 });
-      const altMat  = new THREE.MeshStandardMaterial({ map: createBlockTexture(data.theme, true), roughness: 0.72 });
+      const mainMat = createBlockMaterials(data.theme, false);
+      const altMat  = createBlockMaterials(data.theme, true);
+      const railMat = new THREE.MeshStandardMaterial({ color: data.theme === 'city' ? '#38bdf8' : '#78350f', roughness: 0.5, metalness: 0.3 });
       const boxGeo = new THREE.BoxGeometry(TILE, BLOCK_H, TILE);
 
-      data.blocks.forEach(([gx, gz, type]) => {
-        const mat = type === 2 ? boostMat : (type === 1 ? altMat : mainMat);
+      // Blöcke + Geländer
+      data.blocks.forEach(([gx, y, gz, type, railDir]) => {
+        const mat = type === 2 ? boostMat : (type === 3 ? jumpPadMat : (type === 4 ? crumbleMat : (type === 1 ? altMat : mainMat)));
         const m = new THREE.Mesh(boxGeo, mat);
-        m.position.set(gx * TILE, -BLOCK_H / 2, gz * TILE);
+        m.position.set(gx * TILE, y - BLOCK_H / 2, gz * TILE);
         m.receiveShadow = true; m.castShadow = true;
         levelGroup.add(m);
-        activeBlocks.push({ x: gx * TILE, z: gz * TILE, half: TILE / 2, isBoost: type === 2 });
+        activeBlocks.push({
+          mesh: m, x: gx * TILE, y, z: gz * TILE, baseY: y - BLOCK_H / 2,
+          half: TILE / 2, type, crumbleTimer: -1, fallen: false
+        });
+
+        // Geländer an Kanten (wie im Kula-World-Referenzbild!)
+        if (railDir) {
+          const addRail = (side) => {
+            const rx = gx * TILE + side * (TILE / 2 - 0.08);
+            const rMesh = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.55, TILE), railMat);
+            rMesh.position.set(rx, y + 0.28, gz * TILE);
+            rMesh.castShadow = true;
+            levelGroup.add(rMesh);
+            rails.push({ x: rx, y, z: gz * TILE, halfZ: TILE / 2 });
+          };
+          if (railDir.includes('L')) addRail(-1);
+          if (railDir.includes('R')) addRail(1);
+        }
       });
 
       // Bewegliche Plattformen
       (data.movers || []).forEach(mv => {
         const m = new THREE.Mesh(boxGeo, altMat);
-        m.position.set(mv.gx * TILE, -BLOCK_H / 2, mv.gz * TILE);
+        m.position.set(mv.gx * TILE, mv.y - BLOCK_H / 2, mv.gz * TILE);
         m.receiveShadow = true; m.castShadow = true;
         levelGroup.add(m);
-        activeMovers.push({ mesh: m, baseX: mv.gx * TILE, z: mv.gz * TILE, half: TILE / 2, rangeX: mv.rangeX, speed: mv.speed, lastX: mv.gx * TILE });
+        activeMovers.push({ mesh: m, baseX: mv.gx * TILE, y: mv.y, z: mv.gz * TILE, half: TILE / 2, rangeX: mv.rangeX, speed: mv.speed, lastX: mv.gx * TILE });
       });
 
-      // === LEBENDIGE BIOM-DEKORATION ===
+      // Rotierende Balken-Hindernisse (Sweeper)
+      const swMat = new THREE.MeshStandardMaterial({ color: '#ef4444', emissive: '#b91c1c', emissiveIntensity: 0.5, roughness: 0.3 });
+      (data.sweepers || []).forEach(sw => {
+        const pivot = new THREE.Group();
+        pivot.position.set(sw.gx * TILE, sw.y + 0.42, sw.gz * TILE);
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(sw.len, 0.28, 0.28), swMat);
+        bar.castShadow = true;
+        const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.45, 14), railMat);
+        pivot.add(bar, hub);
+        levelGroup.add(pivot);
+        activeSweepers.push({ pivot, x: sw.gx * TILE, y: sw.y, z: sw.gz * TILE, halfLen: sw.len / 2, speed: sw.speed, angle: 0 });
+      });
+
+      // Checkpoints
+      (data.checkpoints || []).forEach(([gx, y, gz]) => {
+        const cpGroup = new THREE.Group();
+        cpGroup.position.set(gx * TILE, y + 0.1, gz * TILE);
+        const ringMat = new THREE.MeshStandardMaterial({ color: '#38bdf8', emissive: '#0284c7', emissiveIntensity: 0.7 });
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.8, 0.08, 12, 28), ringMat);
+        ring.rotation.x = Math.PI / 2;
+        cpGroup.add(ring);
+        levelGroup.add(cpGroup);
+        activeCheckpoints.push({ pos: new THREE.Vector3(gx * TILE, y + BALL_R + 0.1, gz * TILE), ringMat, reached: false });
+      });
+
+      // Schlüssel
+      totalKeys = (data.keys || []).length;
+      (data.keys || []).forEach(([gx, y, gz]) => {
+        const k = createKeyMesh();
+        k.position.set(gx * TILE, y + 1.0, gz * TILE);
+        levelGroup.add(k);
+        activeKeys.push({ mesh: k, baseY: y + 1.0, collected: false });
+      });
+
+      // Münzen
+      const coinGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.12, 28);
+      data.coins.forEach(([gx, y, gz]) => {
+        const coin = new THREE.Mesh(coinGeo, coinMaterials);
+        coin.rotation.z = Math.PI / 2;
+        coin.position.set(gx * TILE, y + 0.85, gz * TILE);
+        coin.castShadow = true;
+        levelGroup.add(coin);
+        activeCoins.push({ mesh: coin, baseY: y + 0.85, collected: false });
+      });
+
+      // Zielportal
+      const [px, py, pz] = data.goal;
+      portalPos.set(px * TILE, py + 1.3, pz * TILE);
+      const pGroup = new THREE.Group();
+      pGroup.position.copy(portalPos);
+      portalRingMat = new THREE.MeshStandardMaterial({ color: '#ef4444', emissive: '#dc2626', emissiveIntensity: 1.2, roughness: 0.2 });
+      portalGlowMat = new THREE.MeshBasicMaterial({ color: '#7f1d1d', transparent: true, opacity: 0.35, side: THREE.DoubleSide });
+      pGroup.add(new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.16, 16, 40), portalRingMat));
+      pGroup.add(new THREE.Mesh(new THREE.CircleGeometry(1.02, 32), portalGlowMat));
+      levelGroup.add(pGroup);
+      portalMesh = pGroup;
+
+      // === REICHHALTIGE BIOM-WELTEN ===
       if (data.theme === 'sky') {
-        // Säulen unter Blöcken & schwebende Ruinen
-        const colMat = new THREE.MeshStandardMaterial({ color: '#d6c7a9', roughness: 0.9 });
-        for (let i = 0; i < 14; i++) {
-          const h = 12 + Math.random() * 14;
-          const p = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.8, h, 8), colMat);
+        const archMat = new THREE.MeshStandardMaterial({ color: '#d6c7a9', roughness: 0.85 });
+        for (let z = -10; z >= -42; z -= 14) {
+          const arch = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.45, 10, 24, Math.PI), archMat);
+          arch.position.set(0, 1.5, z);
+          decorGroup.add(arch);
+        }
+        for (let i = 0; i < 16; i++) {
           const side = i % 2 === 0 ? 1 : -1;
-          p.position.set(side * (9 + Math.random() * 16), -8, -Math.random() * 48);
-          decorGroup.add(p);
+          const isl = new THREE.Group();
+          const rock = new THREE.Mesh(new THREE.ConeGeometry(2.8, 4.5, 6), new THREE.MeshStandardMaterial({ color: '#a8997a', roughness: 0.9 }));
+          rock.rotation.x = Math.PI; rock.position.y = -2.2;
+          const top = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 2.8, 0.4, 6), new THREE.MeshStandardMaterial({ color: '#4ade80', roughness: 0.8 }));
+          isl.add(rock, top);
+          isl.position.set(side * (11 + Math.random() * 14), -2 + Math.random() * 8, -Math.random() * 55);
+          decorGroup.add(isl);
         }
       } else if (data.theme === 'city') {
-        // Beleuchtete Wolkenkratzer
         const winTex = createCityWindowTexture();
-        const towerMat = new THREE.MeshStandardMaterial({ map: winTex, emissive: '#1e1b4b', emissiveIntensity: 0.4, roughness: 0.5 });
-        for (let i = 0; i < 26; i++) {
-          const h = 22 + Math.random() * 34;
-          const tw = new THREE.Mesh(new THREE.BoxGeometry(4.5, h, 4.5), towerMat);
+        const towerMat = new THREE.MeshStandardMaterial({ map: winTex, emissive: '#1e1b4b', emissiveIntensity: 0.35, roughness: 0.4 });
+        for (let i = 0; i < 32; i++) {
+          const h = 24 + Math.random() * 38;
+          const tw = new THREE.Mesh(new THREE.BoxGeometry(4.8, h, 4.8), towerMat);
           const side = i % 2 === 0 ? 1 : -1;
-          tw.position.set(side * (10 + Math.random() * 24), -18 + h / 2, -Math.random() * 65 + 4);
+          tw.position.set(side * (9.5 + Math.random() * 24), -20 + h / 2, -Math.random() * 75 + 6);
           decorGroup.add(tw);
         }
-        // Neon-Boden-Grid tief unten
-        const grid = new THREE.GridHelper(160, 40, '#e879f9', '#38bdf8');
-        grid.position.y = -12;
+        const grid = new THREE.GridHelper(180, 45, '#f43f5e', '#38bdf8');
+        grid.position.set(0, -11, -25);
         decorGroup.add(grid);
+
+        trafficGroup = new THREE.Group();
+        for (let i = 0; i < 16; i++) {
+          const car = new THREE.Mesh(
+            new THREE.BoxGeometry(0.4, 0.2, 2.8),
+            new THREE.MeshBasicMaterial({ color: i % 2 ? '#38bdf8' : '#f43f5e' })
+          );
+          car.position.set((i % 2 ? 1 : -1) * (8 + Math.random() * 14), -3 + Math.random() * 10, -Math.random() * 65);
+          trafficGroup.add(car);
+        }
+        decorGroup.add(trafficGroup);
       } else if (data.theme === 'jungle') {
-        // Dschungelboden tief unter den Blöcken (damit nichts mehr schwebt!)
-        const ground = new THREE.Mesh(
-          new THREE.PlaneGeometry(180, 180),
-          new THREE.MeshStandardMaterial({ color: '#14532d', roughness: 1 })
-        );
-        ground.rotation.x = -Math.PI / 2;
-        ground.position.set(0, -10, -25);
+        // Dschungeltal + Fluss tief unten
+        const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: '#14532d', roughness: 1 }));
+        ground.rotation.x = -Math.PI / 2; ground.position.set(0, -9, -30);
         decorGroup.add(ground);
 
-        const trunkMat = new THREE.MeshStandardMaterial({ color: '#713f12', roughness: 0.9 });
-        const leafMat = new THREE.MeshStandardMaterial({ color: '#16a34a', roughness: 0.75 });
-        for (let i = 0; i < 28; i++) {
-          const tree = new THREE.Group();
-          const h = 11 + Math.random() * 8;
-          const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.7, h, 8), trunkMat);
-          tr.position.y = h / 2;
-          const lf = new THREE.Mesh(new THREE.DodecahedronGeometry(2.8 + Math.random() * 1.4), leafMat);
-          lf.position.y = h;
-          tree.add(tr, lf);
+        const river = new THREE.Mesh(new THREE.PlaneGeometry(14, 200), new THREE.MeshStandardMaterial({ color: '#06b6d4', roughness: 0.15, metalness: 0.2 }));
+        river.rotation.x = -Math.PI / 2; river.position.set(0, -8.8, -30);
+        decorGroup.add(river);
+
+        // Echte Palmen mit Wurzeln im Boden!
+        for (let i = 0; i < 30; i++) {
+          const palm = createPalmTree(11 + Math.random() * 7);
           const side = i % 2 === 0 ? 1 : -1;
-          tree.position.set(side * (7.5 + Math.random() * 22), -10, -Math.random() * 60 + 4);
-          decorGroup.add(tree);
+          palm.position.set(side * (8 + Math.random() * 20), -9, -Math.random() * 65 + 4);
+          palm.rotation.y = Math.random() * Math.PI * 2;
+          decorGroup.add(palm);
+        }
+
+        // Antike Maya-Torbögen über der Strecke
+        const templeMat = new THREE.MeshStandardMaterial({ color: '#57534e', roughness: 0.9 });
+        for (let z = -12; z >= -42; z -= 15) {
+          const gate = new THREE.Group();
+          const p1 = new THREE.Mesh(new THREE.BoxGeometry(1.1, 14, 1.1), templeMat); p1.position.set(-4.5, -2, z);
+          const p2 = new THREE.Mesh(new THREE.BoxGeometry(1.1, 14, 1.1), templeMat); p2.position.set(4.5, -2, z);
+          const top = new THREE.Mesh(new THREE.BoxGeometry(10.5, 1.2, 1.4), templeMat); top.position.set(0, 5.2, z);
+          gate.add(p1, p2, top);
+          decorGroup.add(gate);
         }
       } else if (data.theme === 'space') {
-        // Große, direkt sichtbare Planeten im Blickfeld!
+        // Großer texturierter Ring-Planet direkt vor dem Spieler!
         const saturn = new THREE.Mesh(
-          new THREE.SphereGeometry(7.5, 32, 32),
-          new THREE.MeshStandardMaterial({ color: '#818cf8', emissive: '#312e81', emissiveIntensity: 0.45, roughness: 0.6 })
+          new THREE.SphereGeometry(10, 36, 36),
+          new THREE.MeshStandardMaterial({ map: createPlanetTexture('#4338ca', '#818cf8', '#c084fc'), roughness: 0.65 })
         );
-        saturn.position.set(-14, 9, -46);
+        saturn.position.set(-14, 11, -58);
         decorGroup.add(saturn);
 
         const ring = new THREE.Mesh(
-          new THREE.RingGeometry(9.5, 13.5, 42),
-          new THREE.MeshBasicMaterial({ color: '#e879f9', side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
+          new THREE.RingGeometry(12.5, 18.5, 48),
+          new THREE.MeshBasicMaterial({ color: '#e879f9', side: THREE.DoubleSide, transparent: true, opacity: 0.6 })
         );
-        ring.rotation.x = Math.PI / 2.4;
-        ring.rotation.y = 0.25;
+        ring.rotation.x = Math.PI / 2.3; ring.rotation.y = 0.3;
         ring.position.copy(saturn.position);
         decorGroup.add(ring);
 
         const mars = new THREE.Mesh(
-          new THREE.SphereGeometry(4.2, 24, 24),
-          new THREE.MeshStandardMaterial({ color: '#f97316', emissive: '#9a3412', emissiveIntensity: 0.35, roughness: 0.8 })
+          new THREE.SphereGeometry(5.5, 28, 28),
+          new THREE.MeshStandardMaterial({ map: createPlanetTexture('#9a3412', '#f97316', '#fbbf24'), roughness: 0.8 })
         );
-        mars.position.set(16, 11, -38);
+        mars.position.set(17, 13, -48);
         decorGroup.add(mars);
 
-        // Asteroiden
-        const rockMat = new THREE.MeshStandardMaterial({ color: '#64748b', roughness: 0.9 });
-        for (let i = 0; i < 18; i++) {
-          const r = new THREE.Mesh(new THREE.DodecahedronGeometry(0.6 + Math.random() * 0.9), rockMat);
-          const side = i % 2 === 0 ? 1 : -1;
-          r.position.set(side * (8 + Math.random() * 14), -4 + Math.random() * 12, -Math.random() * 52);
-          decorGroup.add(r);
+        // Gigantische rotierende Raumstations-Ringe um den Parcours
+        spaceStation = new THREE.Group();
+        const stMat = new THREE.MeshStandardMaterial({ color: '#38bdf8', emissive: '#0284c7', emissiveIntensity: 0.5, wireframe: true });
+        for (let z = -15; z >= -45; z -= 15) {
+          const sr = new THREE.Mesh(new THREE.TorusGeometry(11, 0.35, 8, 32), stMat);
+          sr.position.set(0, 1.5, z);
+          spaceStation.add(sr);
         }
+        decorGroup.add(spaceStation);
       } else if (data.theme === 'waterpark') {
-        // Glitzernde Wasseroberfläche direkt unter dem Parcours
-        waterPlane = new THREE.Mesh(
-          new THREE.PlaneGeometry(180, 180, 16, 16),
-          new THREE.MeshStandardMaterial({ color: '#06b6d4', transparent: true, opacity: 0.82, roughness: 0.15, metalness: 0.2 })
-        );
-        waterPlane.rotation.x = -Math.PI / 2;
-        waterPlane.position.set(0, -6.5, -25);
+        // Animierte Wasserfläche
+        const wGeo = new THREE.PlaneGeometry(200, 200, 24, 24);
+        waterPlane = new THREE.Mesh(wGeo, new THREE.MeshStandardMaterial({ color: '#06b6d4', transparent: true, opacity: 0.85, roughness: 0.12, metalness: 0.25 }));
+        waterPlane.rotation.x = -Math.PI / 2; waterPlane.position.set(0, -5.5, -30);
         decorGroup.add(waterPlane);
 
-        // Bunte Schwimmreifen im Wasser
-        const ringColors = ['#fb7185', '#facc15', '#a855f7', '#4ade80'];
-        for (let i = 0; i < 14; i++) {
-          const tr = new THREE.Mesh(
-            new THREE.TorusGeometry(1.1, 0.38, 12, 24),
-            new THREE.MeshStandardMaterial({ color: ringColors[i % ringColors.length], roughness: 0.3 })
+        // Echte geschwungene 3D-Wasserrutschen-Röhren!
+        const slideColors = ['#f43f5e', '#facc15', '#a855f7'];
+        for (let s = 0; s < 3; s++) {
+          const side = s % 2 === 0 ? -1 : 1;
+          const curve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(side * 12, 8, -8 - s * 14),
+            new THREE.Vector3(side * 16, 4, -14 - s * 14),
+            new THREE.Vector3(side * 10, 0, -20 - s * 14),
+            new THREE.Vector3(side * 13, -5.5, -26 - s * 14)
+          ]);
+          const tube = new THREE.Mesh(
+            new THREE.TubeGeometry(curve, 32, 0.95, 12, false),
+            new THREE.MeshStandardMaterial({ color: slideColors[s], roughness: 0.22, metalness: 0.1 })
           );
-          tr.rotation.x = Math.PI / 2;
-          const side = i % 2 === 0 ? 1 : -1;
-          tr.position.set(side * (6 + Math.random() * 16), -6.2, -Math.random() * 50);
-          decorGroup.add(tr);
+          decorGroup.add(tube);
         }
 
-        // Bunte Rutschen-Bögen im Hintergrund
-        const slideMat = new THREE.MeshStandardMaterial({ color: '#f43f5e', roughness: 0.25 });
-        for (let i = 0; i < 4; i++) {
-          const arch = new THREE.Mesh(new THREE.TorusGeometry(6, 0.7, 12, 28, Math.PI), slideMat);
-          arch.position.set((i % 2 === 0 ? -12 : 12), -6.5, -14 - i * 11);
-          decorGroup.add(arch);
+        // Palmen & Schwimmreifen im Wasserpark
+        for (let i = 0; i < 12; i++) {
+          const side = i % 2 === 0 ? 1 : -1;
+          const tr = new THREE.Mesh(
+            new THREE.TorusGeometry(1.1, 0.38, 12, 24),
+            new THREE.MeshStandardMaterial({ color: slideColors[i % 3], roughness: 0.25 })
+          );
+          tr.rotation.x = Math.PI / 2;
+          tr.position.set(side * (6 + Math.random() * 14), -5.2, -Math.random() * 55);
+          decorGroup.add(tr);
+        }
+        for (let i = 0; i < 10; i++) {
+          const palm = createPalmTree(9 + Math.random() * 4);
+          palm.position.set((i % 2 ? 1 : -1) * (15 + Math.random() * 10), -5.5, -8 - i * 6);
+          decorGroup.add(palm);
         }
       }
 
-      // Schwebende Atmosphäre-Partikel (Glühwürmchen / Funken / Staub)
-      const pCount = 80;
-      const pGeo = new THREE.BufferGeometry();
-      const posArr = new Float32Array(pCount * 3);
+      // Atmosphäre-Partikel
+      const pCount = 90, pGeo = new THREE.BufferGeometry(), posArr = new Float32Array(pCount * 3);
       for (let i = 0; i < pCount; i++) {
-        posArr[i * 3] = (Math.random() - 0.5) * 32;
-        posArr[i * 3 + 1] = Math.random() * 10 - 2;
-        posArr[i * 3 + 2] = -Math.random() * 48 + 4;
+        posArr[i * 3] = (Math.random() - 0.5) * 34;
+        posArr[i * 3 + 1] = Math.random() * 12 - 1;
+        posArr[i * 3 + 2] = -Math.random() * 56 + 4;
       }
       pGeo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
       const pColor = data.theme === 'jungle' ? '#bef264' : (data.theme === 'city' ? '#e879f9' : '#fef08a');
-      ambientParticles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: pColor, size: 0.22, transparent: true, opacity: 0.85 }));
+      ambientParticles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: pColor, size: 0.2, transparent: true, opacity: 0.85 }));
       decorGroup.add(ambientParticles);
 
-      // Münzen
-      const coinGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.13, 32);
-      data.coins.forEach(([gx, gz]) => {
-        const coin = new THREE.Mesh(coinGeo, coinMaterials);
-        coin.rotation.z = Math.PI / 2;
-        coin.position.set(gx * TILE, 0.9, gz * TILE);
-        coin.castShadow = true;
-        levelGroup.add(coin);
-        activeCoins.push({ mesh: coin, collected: false });
-      });
-
-      // Zielportal
-      const [px, pz] = data.goal;
-      portalPos.set(px * TILE, 1.25, pz * TILE);
-      const pGroup = new THREE.Group();
-      pGroup.position.copy(portalPos);
-      const outerRing = new THREE.Mesh(
-        new THREE.TorusGeometry(1.05, 0.14, 16, 40),
-        new THREE.MeshStandardMaterial({ color: '#a3e635', emissive: '#22c55e', emissiveIntensity: 1.2, roughness: 0.2 })
-      );
-      const innerGlow = new THREE.Mesh(
-        new THREE.CircleGeometry(0.95, 32),
-        new THREE.MeshBasicMaterial({ color: '#67e8f9', transparent: true, opacity: 0.65, side: THREE.DoubleSide })
-      );
-      pGroup.add(outerRing, innerGlow);
-      levelGroup.add(pGroup);
-      portalMesh = pGroup;
-
+      spawnPoint.set(data.start[0] * TILE, data.start[1] + BALL_R + 0.1, data.start[2] * TILE);
       resetBall();
+      updateKeyHUD();
       persist();
     }
 
     function resetBall() {
-      const data = LEVELS[save.level % LEVELS.length];
-      phys.pos.set(data.start[0] * TILE, BALL_R + 0.05, data.start[1] * TILE);
+      phys.pos.copy(spawnPoint);
       phys.vel.set(0, 0, 0);
       phys.onGround = true;
       ballMesh.position.copy(phys.pos);
+      // Bröckelnde Blöcke wiederherstellen
+      activeBlocks.forEach(b => {
+        if (b.type === 4) {
+          b.crumbleTimer = -1; b.fallen = false;
+          b.mesh.visible = true; b.mesh.position.set(b.x, b.baseY, b.z);
+        }
+      });
     }
 
     // =========================================================================
-    // INPUTS
+    // INPUTS & UI
     // =========================================================================
     const input = { up: false, down: false, left: false, right: false };
     let gyroOffset = { b: 25, g: 0 }, gyroCur = { b: 25, g: 0 }, gyroVec = { x: 0, z: 0 };
@@ -990,7 +1287,7 @@
 
     function doJump() {
       if (!phys.onGround || isWin) return;
-      phys.vel.y = 7.6 + (save.upgrades.jump - 1) * 0.9;
+      phys.vel.y = 7.8 + (save.upgrades.jump - 1) * 0.85;
       phys.onGround = false;
       AudioEngine.jump();
     }
@@ -1038,11 +1335,20 @@
     document.getElementById('btn-audio').onclick = () => {
       document.getElementById('btn-audio').textContent = AudioEngine.toggleMute() ? '🔇' : '🔊';
     };
-    document.getElementById('btn-calibrate').onclick = () => { gyroOffset = { ...gyroCur }; };
+    document.getElementById('btn-calibrate').onclick = () => { gyroOffset = { ...gyroCur }; showToast('Gyro kalibriert!', '#38bdf8'); };
     document.getElementById('btn-reset').onclick = () => buildLevel(save.level);
 
     function renderShop() {
       persist();
+      const lp = document.getElementById('level-picker'); lp.innerHTML = '';
+      LEVELS.forEach((lv, i) => {
+        const b = document.createElement('button');
+        b.className = 'lvl-chip' + (save.level === i ? ' active' : '');
+        b.textContent = `L${i + 1}`;
+        b.onclick = () => { save.level = i; buildLevel(i); document.getElementById('overlay-shop').classList.add('hidden'); };
+        lp.appendChild(b);
+      });
+
       const uBox = document.getElementById('tab-upgrades'); uBox.innerHTML = '';
       UPGRADES.forEach(u => {
         const lvl = save.upgrades[u.key], max = lvl >= 5, cost = u.base * lvl;
@@ -1052,6 +1358,7 @@
         if (!max && save.coins >= cost) row.querySelector('button').onclick = () => { save.coins -= cost; save.upgrades[u.key]++; AudioEngine.buy(); renderShop(); };
         uBox.appendChild(row);
       });
+
       const sBox = document.getElementById('tab-skins'); sBox.innerHTML = '';
       SKINS.forEach(s => {
         const owned = save.ownedSkins.includes(s.id), active = save.skin === s.id;
@@ -1068,8 +1375,10 @@
       });
     }
 
-    document.getElementById('btn-shop').onclick = () => { renderShop(); document.getElementById('overlay-shop').classList.remove('hidden'); };
-    document.getElementById('btn-win-shop').onclick = () => { document.getElementById('overlay-win').classList.add('hidden'); renderShop(); document.getElementById('overlay-shop').classList.remove('hidden'); };
+    const openShop = () => { renderShop(); document.getElementById('overlay-shop').classList.remove('hidden'); };
+    document.getElementById('btn-shop').onclick = openShop;
+    document.getElementById('btn-levels').onclick = openShop;
+    document.getElementById('btn-win-shop').onclick = () => { document.getElementById('overlay-win').classList.add('hidden'); openShop(); };
     document.getElementById('btn-close-shop').onclick = () => document.getElementById('overlay-shop').classList.add('hidden');
     document.querySelectorAll('.tab').forEach(t => {
       t.onclick = () => {
@@ -1094,10 +1403,31 @@
       const dt = Math.min(0.05, clock.getDelta());
       const t = clock.elapsedTime;
 
-      // Bewegliche Plattformen aktualisieren
+      // Bewegliche Plattformen
       activeMovers.forEach(mv => {
         mv.lastX = mv.mesh.position.x;
         mv.mesh.position.x = mv.baseX + Math.sin(t * mv.speed) * mv.rangeX;
+      });
+
+      // Rotierende Hindernisse
+      activeSweepers.forEach(sw => {
+        sw.angle += dt * sw.speed;
+        sw.pivot.rotation.y = sw.angle;
+      });
+
+      // Bröckelnde Blöcke
+      activeBlocks.forEach(b => {
+        if (b.type === 4 && b.crumbleTimer >= 0 && !b.fallen) {
+          b.crumbleTimer -= dt;
+          b.mesh.position.x = b.x + (Math.random() - 0.5) * 0.14;
+          if (b.crumbleTimer <= 0) {
+            b.fallen = true;
+            AudioEngine.crumble();
+          }
+        } else if (b.fallen) {
+          b.mesh.position.y -= 14 * dt;
+          if (b.mesh.position.y < -18) b.mesh.visible = false;
+        }
       });
 
       if (!isWin) {
@@ -1107,69 +1437,165 @@
         if (input.up) iz -= 1; if (input.down) iz += 1;
         const len = Math.hypot(ix, iz); if (len > 1) { ix /= len; iz /= len; }
 
-        const accel = 18 + (save.upgrades.speed - 1) * 3.5;
+        const accel = 18.5 + (save.upgrades.speed - 1) * 3.5;
         const drag = 0.92 - (save.upgrades.grip - 1) * 0.025;
         phys.vel.x += ix * accel * dt; phys.vel.z += iz * accel * dt;
         phys.vel.x *= Math.pow(drag, dt * 60); phys.vel.z *= Math.pow(drag, dt * 60);
-        phys.vel.y -= 18 * dt;
+        phys.vel.y -= 19.5 * dt;
 
-        phys.pos.x += phys.vel.x * dt; phys.pos.y += phys.vel.y * dt; phys.pos.z += phys.vel.z * dt;
+        phys.pos.x += phys.vel.x * dt;
+        phys.pos.y += phys.vel.y * dt;
+        phys.pos.z += phys.vel.z * dt;
 
+        // Kollision mit Geländern
+        for (const r of rails) {
+          if (Math.abs(phys.pos.z - r.z) <= r.halfZ && Math.abs(phys.pos.y - (r.y + BALL_R)) < 0.7) {
+            const dx = phys.pos.x - r.x;
+            if (Math.abs(dx) < BALL_R + 0.12) {
+              phys.pos.x = r.x + Math.sign(dx || 1) * (BALL_R + 0.12);
+              phys.vel.x = -phys.vel.x * 0.55;
+            }
+          }
+        }
+
+        // Kollision mit Multi-Height-Blöcken
         const wasOnGround = phys.onGround;
         let onAny = false;
-        if (phys.pos.y <= BALL_R && phys.pos.y >= BALL_R - 0.85 && phys.vel.y <= 0) {
-          for (const b of activeBlocks) {
-            if (Math.abs(phys.pos.x - b.x) <= b.half + 0.22 && Math.abs(phys.pos.z - b.z) <= b.half + 0.22) {
-              phys.pos.y = BALL_R; phys.vel.y = 0; onAny = true;
-              if (b.isBoost) { phys.vel.z -= 16 * dt; AudioEngine.boost(); }
+        for (const b of activeBlocks) {
+          if (b.fallen) continue;
+          if (Math.abs(phys.pos.x - b.x) <= b.half + 0.22 && Math.abs(phys.pos.z - b.z) <= b.half + 0.22) {
+            const top = b.y + BALL_R;
+            if (phys.pos.y <= top + 0.12 && phys.pos.y >= top - 0.95 && phys.vel.y <= 0.1) {
+              phys.pos.y = top;
+              phys.vel.y = 0;
+              onAny = true;
+              if (b.type === 2) { phys.vel.z -= 22 * dt; AudioEngine.boost(); }
+              if (b.type === 3) { phys.vel.y = 11.4; onAny = false; AudioEngine.pad(); spawnBurst(phys.pos, '#f97316', 16); }
+              if (b.type === 4 && b.crumbleTimer < 0) b.crumbleTimer = 0.65;
               break;
             }
           }
-          if (!onAny) {
-            for (const mv of activeMovers) {
-              if (Math.abs(phys.pos.x - mv.mesh.position.x) <= mv.half + 0.25 && Math.abs(phys.pos.z - mv.z) <= mv.half + 0.25) {
-                phys.pos.y = BALL_R; phys.vel.y = 0; onAny = true;
-                phys.pos.x += (mv.mesh.position.x - mv.lastX); // Ball fährt auf Plattform mit!
+        }
+
+        if (!onAny) {
+          for (const mv of activeMovers) {
+            if (Math.abs(phys.pos.x - mv.mesh.position.x) <= mv.half + 0.25 && Math.abs(phys.pos.z - mv.z) <= mv.half + 0.25) {
+              const top = mv.y + BALL_R;
+              if (phys.pos.y <= top + 0.12 && phys.pos.y >= top - 0.95 && phys.vel.y <= 0.1) {
+                phys.pos.y = top; phys.vel.y = 0; onAny = true;
+                phys.pos.x += (mv.mesh.position.x - mv.lastX);
                 break;
               }
             }
           }
         }
+
         phys.onGround = onAny;
         if (!wasOnGround && onAny) AudioEngine.land();
 
-        if (phys.pos.y < -8) { AudioEngine.fall(); resetBall(); }
+        // Sweeper-Kollision
+        for (const sw of activeSweepers) {
+          if (Math.abs(phys.pos.y - (sw.y + BALL_R)) < 0.65) {
+            const dx = phys.pos.x - sw.x, dz = phys.pos.z - sw.z;
+            const c = Math.cos(-sw.angle), s = Math.sin(-sw.angle);
+            const lx = dx * c - dz * s, lz = dx * s + dz * c;
+            if (Math.abs(lx) < sw.halfLen + 0.35 && Math.abs(lz) < 0.45) {
+              const push = new THREE.Vector3(dx, 0, dz).normalize();
+              phys.vel.x = push.x * 10; phys.vel.z = push.z * 10; phys.vel.y = 3.5;
+              AudioEngine.bump();
+              spawnBurst(phys.pos, '#ef4444', 12);
+            }
+          }
+        }
+
+        // Fall-Respawn am letzten Checkpoint
+        if (phys.pos.y < -9) { AudioEngine.fall(); resetBall(); }
 
         ballMesh.position.copy(phys.pos);
         ballMesh.rotation.x += phys.vel.z * dt / BALL_R;
         ballMesh.rotation.z -= phys.vel.x * dt / BALL_R;
 
-        activeCoins.forEach(c => {
-          if (c.collected) return;
-          c.mesh.rotation.y += dt * 3.0;
-          c.mesh.position.y = 0.9 + Math.sin(t * 4 + c.mesh.position.x) * 0.14;
-          if (phys.pos.distanceTo(c.mesh.position) < 1.15) {
-            c.collected = true; c.mesh.visible = false; save.coins += 10; AudioEngine.coin(); persist();
+        // Checkpoints
+        activeCheckpoints.forEach(cp => {
+          if (!cp.reached && phys.pos.distanceTo(cp.pos) < 1.35) {
+            cp.reached = true;
+            cp.ringMat.color.set('#4ade80'); cp.ringMat.emissive.set('#22c55e');
+            spawnPoint.copy(cp.pos);
+            AudioEngine.checkpoint();
+            spawnBurst(cp.pos, '#4ade80', 18);
+            showToast('🚩 Checkpoint gespeichert!');
           }
         });
 
+        // Schlüssel
+        activeKeys.forEach(k => {
+          if (k.collected) return;
+          k.mesh.rotation.y += dt * 2.5;
+          k.mesh.position.y = k.baseY + Math.sin(t * 3.5) * 0.16;
+          if (phys.pos.distanceTo(k.mesh.position) < 1.2) {
+            k.collected = true; k.mesh.visible = false;
+            keysCollected++;
+            AudioEngine.key();
+            spawnBurst(k.mesh.position, '#fde047', 20);
+            updateKeyHUD();
+            showToast(keysCollected >= totalKeys ? '🔓 Portal geöffnet!' : `🔑 Schlüssel ${keysCollected}/${totalKeys}`, '#facc15');
+          }
+        });
+
+        // Münzen
+        activeCoins.forEach(c => {
+          if (c.collected) return;
+          c.mesh.rotation.y += dt * 3.0;
+          c.mesh.position.y = c.baseY + Math.sin(t * 4 + c.mesh.position.x) * 0.14;
+          if (phys.pos.distanceTo(c.mesh.position) < 1.15) {
+            c.collected = true; c.mesh.visible = false; save.coins += 10;
+            AudioEngine.coin(); spawnBurst(c.mesh.position, '#facc15', 10); persist();
+          }
+        });
+
+        // Zielportal
         if (portalMesh) {
-          portalMesh.rotation.z += dt * 1.4;
-          if (phys.pos.distanceTo(portalPos) < 1.5) {
-            isWin = true; const bonus = 40; save.coins += bonus; AudioEngine.win(); persist();
-            document.getElementById('win-desc').textContent = `Level ${save.level + 1} geschafft! Bonus: +${bonus} 🪙`;
-            document.getElementById('overlay-win').classList.remove('hidden');
+          portalMesh.rotation.z += dt * 1.5;
+          if (phys.pos.distanceTo(portalPos) < 1.55) {
+            if (keysCollected >= totalKeys) {
+              isWin = true; const bonus = 50; save.coins += bonus;
+              AudioEngine.win(); spawnBurst(portalPos, '#4ade80', 30); persist();
+              document.getElementById('win-desc').textContent = `Level ${save.level + 1} gemeistert! Bonus: +${bonus} 🪙`;
+              document.getElementById('overlay-win').classList.remove('hidden');
+            } else {
+              showToast(`🔒 Erst alle Schlüssel (${keysCollected}/${totalKeys}) sammeln!`, '#ef4444');
+            }
           }
         }
       }
 
-      const targetCam = new THREE.Vector3(phys.pos.x * 0.85, phys.pos.y + 4.1, phys.pos.z + 6.6);
-      camera.position.lerp(targetCam, 0.12);
-      camera.lookAt(phys.pos.x, phys.pos.y + 0.35, phys.pos.z - 2.6);
+      // 3D Partikel-Update
+      for (let i = burstParticles.length - 1; i >= 0; i--) {
+        const p = burstParticles[i];
+        p.life -= dt;
+        p.vy -= 12 * dt;
+        p.mesh.position.x += p.vx * dt; p.mesh.position.y += p.vy * dt; p.mesh.position.z += p.vz * dt;
+        p.mesh.scale.setScalar(Math.max(0.01, p.life / 0.65));
+        if (p.life <= 0) { fxGroup.remove(p.mesh); burstParticles.splice(i, 1); }
+      }
+
+      // Kamera folgt sanft inkl. Höhenunterschied
+      const targetCam = new THREE.Vector3(phys.pos.x * 0.85, phys.pos.y + 4.3, phys.pos.z + 6.9);
+      camera.position.lerp(targetCam, 0.11);
+      camera.lookAt(phys.pos.x, phys.pos.y + 0.4, phys.pos.z - 2.8);
       skyDome.position.copy(camera.position);
 
-      if (waterPlane) waterPlane.position.y = -6.5 + Math.sin(t * 2) * 0.18;
-      if (ambientParticles) ambientParticles.position.y = Math.sin(t * 0.8) * 0.6;
+      // Umgebungs-Animationen
+      if (waterPlane) waterPlane.position.y = -5.5 + Math.sin(t * 2.2) * 0.2;
+      if (spaceStation) spaceStation.rotation.z = t * 0.15;
+      if (trafficGroup) {
+        trafficGroup.children.forEach((car, i) => {
+          car.position.z += (i % 2 ? 18 : -18) * dt;
+          if (car.position.z > 15) car.position.z = -65;
+          if (car.position.z < -65) car.position.z = 15;
+        });
+      }
+      if (ambientParticles) ambientParticles.position.y = Math.sin(t * 0.9) * 0.65;
 
       renderer.render(scene, camera);
     }
